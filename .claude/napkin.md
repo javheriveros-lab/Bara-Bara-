@@ -48,6 +48,8 @@
    Do instead: scope field lookups to `main [name=...]`; CSS `text-transform` makes `innerText` uppercase, so compare case-insensitively.
 13. **[2026-12-15] Web lint = `npx pnpm@9.15.0 --filter web lint` (ESLint 9 flat config, next/core-web-vitals + next/typescript)**
    Do instead: keep `web/eslint.config.mjs`; `next lint` is deprecated and prompts interactively.
+14. **[2026-12-15] Image generation for web assets: HeyGen `create_image` (nano-banana-2 + reference asset) gives consistent portraits but the free monthly quota ran out after 3; Canva `generate-image` only exposes a 150px signed thumbnail (resizing the URL = 403) and `create-design` hit `quota_cooldown`; Vercel AI Gateway image = 401 for this connection**
+   Do instead: upload the style reference to HeyGen once (asset id), generate all variants in one go; if quota is out, ask the user for the source photo (it may already be in Downloads, e.g. `Diseño sin título (17).png`).
 
 ## Domain Behavior Guardrails
 1. **[2026-10-10] Web uses CSS Modules, not Tailwind (even if the prompt says Tailwind)**
@@ -65,6 +67,8 @@
 
 7. **[2026-12-15] Protected pages use `requireUser(next)` from `web/lib/session.ts`, never `getCurrentUser()` + redirect**
    Do instead: requireUser sends to /entrar only without session or on 401/403; if the API is down it throws → error.tsx "sin señal" (doesn't fake a logout).
+8. **[2026-12-15] Hero = `web/components/Home/hero-slides.ts` (config, no 'use client') + `lib/hero-activity.ts` (real API data per slide) + `HeroCarousel.tsx`**
+   Do instead: never export data consts from a 'use client' file for server use (server gets a client reference); keep `overflow: clip` on `.slide` so the portrait halo doesn't leak into the next slide.
 
 ## User Directives
 1. **[2026-10-10] Reply in Spanish; terse (caveman) when asked**

@@ -26,8 +26,8 @@
 .hero {
   position: relative;
   /* Se funde con el fondo hacia abajo, como el banner del marketplace. */
-  -webkit-mask-image: linear-gradient(#000 70%, transparent);
-  mask-image: linear-gradient(#000 70%, transparent);
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
 }
 
 .heroTrack {
@@ -42,73 +42,86 @@
   display: none;
 }
 
+/* Fondo azul noche con manchas de luz azul, magenta y violeta (misma familia en todas). */
 .slide {
   flex: 0 0 100%;
   scroll-snap-align: start;
   height: 600px;
+  background-color: #07061a;
+  /* El halo del retrato no se asoma a la diapositiva vecina. */
+  overflow: clip;
 }
 
 .slide[data-tone='violet'] {
-  background: linear-gradient(110deg, rgba(76, 29, 220, 0.9) 0%, rgba(124, 77, 255, 0.55) 55%, rgba(255, 23, 68, 0.35) 100%);
+  background-image:
+    radial-gradient(42% 70% at 0% 0%, rgba(30, 40, 230, 0.85), transparent 70%),
+    radial-gradient(34% 46% at 42% 62%, rgba(214, 0, 74, 0.6), transparent 72%),
+    radial-gradient(32% 44% at 72% 100%, rgba(150, 10, 120, 0.55), transparent 72%),
+    radial-gradient(30% 50% at 100% 10%, rgba(60, 20, 140, 0.45), transparent 70%);
 }
 
 .slide[data-tone='magenta'] {
-  background: linear-gradient(110deg, rgba(161, 0, 255, 0.75) 0%, rgba(224, 0, 94, 0.6) 60%, rgba(255, 23, 68, 0.5) 100%);
-}
-
-.slide[data-tone='red'] {
-  background: linear-gradient(110deg, rgba(255, 23, 68, 0.75) 0%, rgba(224, 0, 94, 0.55) 50%, rgba(91, 33, 182, 0.6) 100%);
+  background-image:
+    radial-gradient(40% 64% at 0% 100%, rgba(30, 40, 230, 0.7), transparent 70%),
+    radial-gradient(36% 50% at 38% 30%, rgba(214, 0, 110, 0.55), transparent 72%),
+    radial-gradient(34% 46% at 78% 96%, rgba(214, 0, 74, 0.5), transparent 72%),
+    radial-gradient(30% 50% at 100% 0%, rgba(90, 20, 180, 0.5), transparent 70%);
 }
 
 .slide[data-tone='indigo'] {
-  background: linear-gradient(110deg, rgba(42, 15, 143, 0.9) 0%, rgba(59, 31, 230, 0.6) 55%, rgba(161, 0, 255, 0.45) 100%);
+  background-image:
+    radial-gradient(44% 70% at 0% 20%, rgba(70, 30, 220, 0.8), transparent 70%),
+    radial-gradient(32% 44% at 50% 80%, rgba(214, 0, 74, 0.5), transparent 72%),
+    radial-gradient(30% 50% at 80% 0%, rgba(30, 40, 230, 0.5), transparent 70%),
+    radial-gradient(28% 40% at 100% 90%, rgba(150, 10, 160, 0.5), transparent 70%);
 }
 
 .slideInner {
   max-width: 1240px;
   height: 100%;
   margin: 0 auto;
-  padding: 28px 88px 160px;
+  padding: 28px 88px 150px;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
+  gap: 32px;
 }
 
 .slideCopy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
 }
 
 .slideTitle {
-  max-width: 18ch;
-  font-size: clamp(1.7rem, 3.6vw, 2.8rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  max-width: 14ch;
+  font-size: clamp(1.8rem, 3.9vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .slideText {
-  max-width: 40ch;
+  max-width: 34ch;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   color: rgba(255, 255, 255, 0.86);
 }
 
 .slideCta {
-  margin-top: 8px;
+  margin-top: 10px;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 24px;
+  min-height: 52px;
+  padding: 0 30px;
   border-radius: var(--radius-pill);
   background: #fff;
-  color: #2a0f8f;
+  color: #1a0b3d;
+  font-size: 1.05rem;
   font-weight: 600;
-  box-shadow: 0 12px 26px -12px rgba(5, 2, 20, 0.7);
+  box-shadow: 0 14px 30px -12px rgba(5, 2, 20, 0.8);
   transition: transform 140ms var(--ease-out);
 }
 
@@ -116,120 +129,362 @@
   transform: scale(0.97);
 }
 
-/* Zona visual derecha: collage fanzine con las ideas prácticas pegadas sobre el papel de abajo. */
-.slideVisual {
+/* ── Escenario derecho: cuadro de actividad delante, retrato detrás a la derecha ── */
+.stage {
   position: relative;
-  justify-self: end;
-  width: min(100%, 500px);
+  display: flex;
+  align-items: center;
+  width: 570px;
+  height: 410px;
+}
+
+.activity {
+  position: relative;
+  z-index: 2;
+  width: 362px;
+  padding: 16px;
+  border: 1px solid rgba(187, 134, 252, 0.25);
+  border-radius: 22px;
+  background: rgba(18, 18, 24, 0.85);
+  box-shadow: 0 30px 60px -24px rgba(3, 2, 14, 0.9);
+}
+
+.activityTitle {
   margin: 0;
-  aspect-ratio: 720 / 560;
-  border-radius: 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.activityLive {
+  margin: 4px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: rgba(237, 233, 254, 0.7);
+  white-space: nowrap;
   overflow: hidden;
-  box-shadow:
-    0 24px 50px -22px rgba(5, 2, 20, 0.85),
-    0 2px 0 rgba(255, 255, 255, 0.1);
-  transform: rotate(1.2deg);
+  text-overflow: ellipsis;
 }
 
-.slide:nth-child(even) .slideVisual {
-  transform: rotate(-1.2deg);
+.liveDot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
 }
 
-.collage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.liveLabel {
+  color: #4ade80;
+  font-weight: 600;
 }
 
-/* Ideas: tiras de papel recortado con tinta, como notas pegadas en un fanzine. */
-.tips {
-  position: absolute;
-  left: 5%;
-  right: 5%;
-  bottom: 9%;
+.activityList {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  gap: 10px;
 }
 
-.tips li {
-  position: relative;
-  max-width: 100%;
-  padding: 4px 10px 4px 26px;
-  background: #fffaf0;
-  color: #1a0b3d;
-  font-size: 0.84rem;
-  font-weight: 600;
-  line-height: 1.3;
-  box-shadow: 2px 2px 0 rgba(26, 11, 61, 0.18);
-  clip-path: polygon(0 4%, 3% 0, 97% 3%, 100% 0, 99% 50%, 100% 100%, 96% 96%, 2% 100%, 0 96%, 1% 50%);
-}
-
-.tips li:nth-child(1) {
-  transform: rotate(-1deg);
-}
-
-.tips li:nth-child(2) {
-  margin-left: 18px;
-  transform: rotate(0.8deg);
-}
-
-.tips li:nth-child(3) {
-  margin-left: 6px;
-  transform: rotate(-0.5deg);
-}
-
-/* Punto de plumón antes de cada idea (rojo, amarillo, violeta). */
-.tips li::before {
-  content: '';
-  position: absolute;
-  left: 9px;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--red);
-}
-
-.tips li:nth-child(2)::before {
-  background: #f5c400;
-}
-
-.tips li:nth-child(3)::before {
-  background: var(--violet-bright);
-}
-
-.credit {
-  position: absolute;
-  right: 6px;
-  bottom: 4px;
-  max-width: 92%;
-  font-size: 0.58rem;
-  line-height: 1.2;
-  text-align: right;
-}
-
-.credit a {
-  color: rgba(26, 11, 61, 0.62);
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .credit a:hover {
-    color: #1a0b3d;
-    text-decoration: underline;
+  a.activityItem:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(187, 134, 252, 0.4);
   }
+}
+
+.activitySkeleton {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 70%) 0 0 / 300% 100%;
+  animation: heroShimmer 1.4s linear infinite;
+}
+
+@keyframes heroShimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+.activityThumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.activityThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activityThumbEmpty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--violet);
+}
+
+.activityBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.kindTag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #120a3a;
+  background: #c9b8ff;
+}
+
+.kindTag[data-kind='BARTER'] {
+  background: #5eead4;
+}
+
+.kindTag[data-kind='SALE'] {
+  background: #fcd34d;
+}
+
+.kindTag[data-kind='SERVICE'] {
+  background: #f9a8d4;
+}
+
+.activityName,
+.activityMeta {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activityName {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.activityMeta {
+  font-size: 0.76rem;
+  color: rgba(237, 233, 254, 0.66);
+}
+
+.activityEmpty {
+  padding: 22px 8px 10px;
+  text-align: center;
+}
+
+.activityEmpty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.activityEmpty .activityEmptyHint {
+  margin: 6px 0 16px;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: rgba(237, 233, 254, 0.7);
+}
+
+.activityAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #1a0b3d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.activityAction:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.neighbors {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: rgba(237, 233, 254, 0.78);
+}
+
+.avatars {
+  display: flex;
+  flex: none;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #15121f;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar + .avatar {
+  margin-left: -9px;
+}
+
+.avatarInitial {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #7c4dff, #e0005e);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Retrato: detrás del borde derecho del cuadro, con halo circular y cuadrícula de puntos. */
+.portrait {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 4px;
+  width: 250px;
+  height: 336px;
+  margin: 0;
+}
+
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 360px;
+  height: 360px;
+  border: 1px dashed rgba(255, 64, 170, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225, 0, 140, 0.32) 0%, rgba(124, 30, 255, 0.16) 45%, transparent 68%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.portraitImg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    -12px 0 40px -10px rgba(225, 0, 140, 0.55),
+    0 30px 60px -24px rgba(3, 2, 14, 0.9);
+}
+
+.portraitDots {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 64px;
+  background: radial-gradient(rgba(255, 255, 255, 0.55) 1.3px, transparent 1.8px) 0 0 / 12px 12px;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%);
+  mask-image: linear-gradient(transparent, #000 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.badgeZero {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: -14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  margin: 0;
+  padding: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1a0b3d;
+  box-shadow: 0 14px 30px -12px rgba(3, 2, 14, 0.9);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(-8deg);
+}
+
+.badgeZero strong {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.badgeSafe {
+  position: absolute;
+  z-index: 3;
+  right: -18px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px 8px 8px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #1a0b3d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 16px 30px -12px rgba(3, 2, 14, 0.85);
+  transform: rotate(-3deg);
+}
+
+.badgeCheck {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-size: 0.8rem;
 }
 
 .heroArrow {
   position: absolute;
-  top: calc(50% - 80px);
+  top: calc(50% - 75px);
+  z-index: 4;
   display: grid;
   place-items: center;
   width: 44px;
@@ -265,7 +520,7 @@
 .dots {
   position: absolute;
   left: 50%;
-  bottom: 130px;
+  bottom: 122px;
   display: flex;
   gap: 8px;
   transform: translateX(-50%);
@@ -289,51 +544,119 @@
   background: #fff;
 }
 
-/* Celular: la leyenda arriba y el collage abajo, a todo lo ancho. */
+/* Escritorio angosto: el escenario se encoge sin perder la composición. */
+@media (max-width: 1180px) and (min-width: 861px) {
+  .slideInner {
+    padding-inline: 72px;
+  }
+  .stage {
+    width: 470px;
+  }
+  .activity {
+    width: 330px;
+  }
+  .portrait {
+    width: 200px;
+    height: 290px;
+  }
+  .halo {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+/* Celular: leyenda arriba; abajo el retrato a la derecha y el cuadro de actividad encima. */
 @media (max-width: 860px) {
   .slide {
     height: auto;
-    min-height: 640px;
   }
   .slideInner {
-    padding: 22px 16px 124px;
+    padding: 22px 16px 128px;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 18px;
   }
   .slideTitle {
-    font-size: 1.55rem;
+    font-size: 1.75rem;
   }
   .slideText {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
-  .slideVisual {
+  .slideCta {
+    min-height: 46px;
+    padding: 0 24px;
+    font-size: 1rem;
+  }
+  .stage {
     justify-self: center;
     width: 100%;
     max-width: 420px;
+    display: block;
+    height: auto;
+    padding-top: 150px;
   }
-  .tips {
-    bottom: 11%;
-    gap: 4px;
+  .activity {
+    width: 100%;
+    padding: 14px;
   }
-  .tips li {
-    padding: 3px 8px 3px 22px;
-    font-size: 0.7rem;
+  .activityItem {
+    min-height: 72px;
+    padding: 8px;
   }
-  .tips li::before {
-    left: 7px;
-    width: 8px;
-    height: 8px;
-    margin-top: -4px;
+  .activityThumb {
+    width: 52px;
+    height: 52px;
   }
-  .credit {
-    font-size: 0.5rem;
+  .portrait {
+    top: 0;
+    right: 6px;
+    width: 142px;
+    height: 196px;
+  }
+  .portraitImg {
+    border-radius: 18px;
+  }
+  .halo {
+    width: 230px;
+    height: 230px;
+  }
+  .portraitDots {
+    display: none;
+  }
+  .badgeZero {
+    top: 6px;
+    right: auto;
+    left: 4px;
+    width: 82px;
+    height: 82px;
+    font-size: 0.55rem;
+  }
+  .badgeZero strong {
+    font-size: 1.3rem;
+  }
+  .badgeSafe {
+    top: 98px;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    padding: 6px 12px 6px 6px;
+    font-size: 0.74rem;
+  }
+  .badgeCheck {
+    width: 20px;
+    height: 20px;
   }
   .heroArrow {
     display: none;
   }
   .dots {
-    bottom: 104px;
+    bottom: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activitySkeleton {
+    animation: none;
   }
 }
 

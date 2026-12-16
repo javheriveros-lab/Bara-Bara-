@@ -1,101 +1,34 @@
 'use client';
 
+import { CARD_KIND_LABEL, type CardKind } from '@bara/shared';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import type { ActivityItem, HeroActivity } from '@/lib/hero-activity';
 import { ChevronIcon } from '../icons';
+import { HERO_SLIDES as SLIDES, type HeroSlide } from './hero-slides';
 import styles from './Home.module.css';
-
-type Slide = {
-  title: string;
-  text: string;
-  cta: { label: string; href: string };
-  /** Collage fanzine (web/public/carousel), hecho con fotos Creative Commons. */
-  collage: { src: string; alt: string; credit: string; creditHref: string };
-  /** Ideas prácticas para aprovechar lo que dice la leyenda de la izquierda. */
-  tips: string[];
-  tone: 'violet' | 'red' | 'magenta' | 'indigo';
-};
-
-const SLIDES: Slide[] = [
-  {
-    title: 'Compra, renta e intercambia con tu comunidad',
-    text: 'Todo cerca de ti, sin especulación ni comisiones abusivas.',
-    cta: { label: 'Explorar', href: '/buscar' },
-    collage: {
-      src: 'comunidad',
-      alt: 'Collage de vecinos recorriendo un tianguis y una señora comprando en el mercado',
-      credit: 'Fotos: Carl Campbell (CC BY-SA 2.0), Eneas (CC BY 2.0). Collage CC BY-SA 2.0',
-      creditHref: 'https://www.flickr.com/photos/10404073@N05/3338299845',
-    },
-    tips: [
-      'Busca por tu colonia y encuentra lo que está cerca.',
-      'Guarda lo que te gusta y compara antes de decidir.',
-      'Negocia por chat y quedan en un lugar público.',
-    ],
-    tone: 'violet',
-  },
-  {
-    title: 'Intercambia sin dinero',
-    text: 'El intercambio no paga comisión. Di qué ofreces y qué buscas.',
-    cta: { label: 'Ver intercambios', href: '/buscar?tipo=intercambio' },
-    collage: {
-      src: 'intercambio',
-      alt: 'Collage de personas intercambiando ropa en un bazar comunitario',
-      credit: 'Fotos: Neesa Rajbhandari / The S.W.A.P. Team (CC BY-SA 2.0), blmurch (CC BY 2.0). Collage CC BY-SA 2.0',
-      creditHref: 'https://commons.wikimedia.org/w/index.php?curid=15879085',
-    },
-    tips: [
-      'Di claro qué ofreces y qué buscas a cambio.',
-      'Fotos con buena luz atraen más propuestas.',
-      'Intercambiar nunca paga comisión.',
-    ],
-    tone: 'magenta',
-  },
-  {
-    title: 'Publica gratis',
-    text: 'Solo pagas 5% cuando cierras un trato de venta, renta o servicio.',
-    cta: { label: 'Publicar', href: '/publicar' },
-    collage: {
-      src: 'publica',
-      alt: 'Collage de una venta de garage y un bazar con vecinos ofreciendo sus cosas',
-      credit: 'Fotos: John Beagle (CC BY 2.0), di bo di (CC BY 2.0). Collage CC BY-SA 2.0',
-      creditHref: 'https://www.flickr.com/photos/32575263@N00/2559363502',
-    },
-    tips: [
-      'Publicar no cuesta: el 5% solo aplica si cierras.',
-      'Sube varias fotos y pon un precio justo.',
-      'Responde rápido en el chat para cerrar antes.',
-    ],
-    tone: 'red',
-  },
-  {
-    title: 'Tu oficio, para tu comunidad',
-    text: 'Plomería, electricidad, cocina o clases: tus vecinos te buscan.',
-    cta: { label: 'Ver servicios', href: '/buscar?tipo=servicios' },
-    collage: {
-      src: 'oficio',
-      alt: 'Collage de un plomero trabajando bajo el fregadero de una cocina',
-      credit: 'Foto: rick (CC BY 2.0). Collage CC BY-SA 2.0',
-      creditHref: 'https://commons.wikimedia.org/w/index.php?curid=1613365',
-    },
-    tips: [
-      'Describe tu oficio y la zona donde trabajas.',
-      'Pon un precio claro o elige «a cotizar».',
-      'Verifica tu INE para ganar más confianza.',
-    ],
-    tone: 'indigo',
-  },
-];
 
 const AUTOPLAY_MS = 6500;
 
+const KIND_TAG: Record<CardKind, string> = {
+  RENT: 'Renta',
+  BARTER: 'Intercambio',
+  SALE: 'Venta',
+  SERVICE: 'Servicios',
+};
+
 /**
- * Carrusel principal (como el de los grandes marketplaces), con mensajes reales de Bara Bara.
+ * Carrusel principal. Cada diapositiva: leyenda a la izquierda, cuadro "Actividad en tu colonia"
+ * con publicaciones reales de la API y un retrato neón distinto por diapositiva.
  * Base: scroll-snap nativo (funciona sin JS y con el dedo). Con JS: flechas, puntos y avance
  * automático que se pausa al pasar el cursor, al enfocar, con la pestaña oculta o con
  * "reducir movimiento".
+ *
+ * `activity` en null = la portada todavía la está cargando (esqueleto).
  */
-export function HeroCarousel() {
+export function HeroCarousel({ activity }: { activity: HeroActivity | null }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const paused = useRef(false);
@@ -146,41 +79,17 @@ export function HeroCarousel() {
             data-tone={s.tone}
             aria-roledescription="diapositiva"
             aria-label={`${i + 1} de ${SLIDES.length}`}
+            inert={i !== index ? true : undefined}
           >
             <div className={styles.slideInner}>
               <div className={styles.slideCopy}>
                 <h2 className={styles.slideTitle}>{s.title}</h2>
                 <p className={styles.slideText}>{s.text}</p>
-                <Link href={s.cta.href} className={styles.slideCta} tabIndex={i === index ? 0 : -1}>
+                <Link href={s.cta.href} className={styles.slideCta}>
                   {s.cta.label}
                 </Link>
               </div>
-              {/* Zona visual: collage fanzine + ideas prácticas sobre el papel, abajo. */}
-              <figure className={styles.slideVisual}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/carousel/${s.collage.src}.webp`}
-                  srcSet={`/carousel/${s.collage.src}-400.webp 400w, /carousel/${s.collage.src}.webp 720w`}
-                  sizes="(max-width: 860px) 92vw, 500px"
-                  alt={s.collage.alt}
-                  width={720}
-                  height={560}
-                  className={styles.collage}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={i === 0 ? 'high' : undefined}
-                  decoding="async"
-                />
-                <ul className={styles.tips} aria-label="Cómo aprovecharlo">
-                  {s.tips.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                <figcaption className={styles.credit}>
-                  <a href={s.collage.creditHref} target="_blank" rel="noopener noreferrer license" tabIndex={i === index ? 0 : -1}>
-                    {s.collage.credit}
-                  </a>
-                </figcaption>
-              </figure>
+              <HeroStage slide={s} activity={activity} slideIndex={i} eager={i === 0} />
             </div>
           </article>
         ))}
@@ -207,5 +116,163 @@ export function HeroCarousel() {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Zona derecha: cuadro de actividad + retrato con halo, puntos y dos insignias flotantes. */
+function HeroStage({
+  slide,
+  activity,
+  slideIndex,
+  eager,
+}: {
+  slide: HeroSlide;
+  activity: HeroActivity | null;
+  slideIndex: number;
+  eager: boolean;
+}) {
+  const p = slide.portrait.src;
+  return (
+    <div className={styles.stage}>
+      <figure className={styles.portrait}>
+        <span className={styles.halo} aria-hidden />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/hero/${p}-720.webp`}
+          srcSet={`/hero/${p}-360.webp 360w, /hero/${p}-720.webp 720w`}
+          sizes="(max-width: 860px) 150px, 240px"
+          alt={slide.portrait.alt}
+          width={720}
+          height={960}
+          className={styles.portraitImg}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+          decoding="async"
+        />
+        <span className={styles.portraitDots} aria-hidden />
+      </figure>
+
+      <ActivityCard activity={activity} items={activity?.state === 'ok' ? activity.slides[slideIndex] : undefined} eager={eager} />
+
+      <p className={styles.badgeZero}>
+        <strong>0%</strong> comisión en intercambios
+      </p>
+      <p className={styles.badgeSafe}>
+        <span className={styles.badgeCheck} aria-hidden>
+          ✓
+        </span>
+        Quedan en un lugar público
+      </p>
+    </div>
+  );
+}
+
+function ActivityCard({
+  activity,
+  items,
+  eager,
+}: {
+  activity: HeroActivity | null;
+  items: ActivityItem[] | undefined;
+  eager: boolean;
+}) {
+  const place =
+    activity && activity.state !== 'error' && activity.colonia ? `Colonia ${activity.colonia}` : 'Todas las colonias';
+
+  return (
+    <section className={styles.activity} aria-label="Actividad en tu colonia">
+      <h3 className={styles.activityTitle}>Actividad en tu colonia</h3>
+      {activity?.state === 'error' ? (
+        <ActivityOffline />
+      ) : (
+        <>
+          <p className={styles.activityLive}>
+            <span className={styles.liveDot} aria-hidden />
+            <span className={styles.liveLabel}>En vivo</span> · {place}
+          </p>
+          {activity === null ? (
+            <ul className={styles.activityList} aria-busy="true" aria-label="Cargando actividad">
+              {[0, 1, 2].map((k) => (
+                <li key={k} className={`${styles.activityItem} ${styles.activitySkeleton}`} />
+              ))}
+            </ul>
+          ) : activity.state === 'empty' || !items?.length ? (
+            <div className={styles.activityEmpty}>
+              <p>Todavía no hay publicaciones por aquí.</p>
+              <p className={styles.activityEmptyHint}>Sé la primera persona de tu colonia en publicar.</p>
+              <Link href="/publicar" className={styles.activityAction}>
+                Publicar gratis
+              </Link>
+            </div>
+          ) : (
+            <>
+              <ul className={styles.activityList}>
+                {items.map((it) => (
+                  <li key={it.id}>
+                    <Link href={it.href} className={styles.activityItem}>
+                      <span className={styles.activityThumb}>
+                        {it.image ? (
+                          <Image src={it.image} alt="" width={112} height={112} sizes="56px" priority={eager} />
+                        ) : (
+                          <span className={styles.activityThumbEmpty} aria-hidden>
+                            {it.title.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.activityBody}>
+                        <span className={styles.kindTag} data-kind={it.kind} title={CARD_KIND_LABEL[it.kind]}>
+                          {KIND_TAG[it.kind]}
+                        </span>
+                        <span className={styles.activityName}>{it.title}</span>
+                        <span className={styles.activityMeta}>
+                          {it.detail} · {it.where}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Neighbors items={items} />
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Pie con los vecinos reales detrás de las publicaciones mostradas. */
+function Neighbors({ items }: { items: ActivityItem[] }) {
+  const people = [...new Map(items.map((i) => [i.owner.name, i.owner])).values()].slice(0, 3);
+  const allVerified = people.every((p) => p.verified);
+  return (
+    <div className={styles.neighbors}>
+      <span className={styles.avatars} aria-hidden>
+        {people.map((p) =>
+          p.avatarUrl ? (
+            <Image key={p.name} src={p.avatarUrl} alt="" width={56} height={56} sizes="28px" className={styles.avatar} />
+          ) : (
+            <span key={p.name} className={`${styles.avatar} ${styles.avatarInitial}`}>
+              {p.name.charAt(0).toUpperCase()}
+            </span>
+          ),
+        )}
+      </span>
+      <span>{allVerified ? 'Vecinos verificados,' : 'Vecinos de tu comunidad,'} sin intermediarios</span>
+    </div>
+  );
+}
+
+function ActivityOffline() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <div className={styles.activityEmpty} role="status">
+      <p>No pudimos conectar con tu colonia.</p>
+      <p className={styles.activityEmptyHint}>Revisa tu conexión e inténtalo otra vez.</p>
+      <button type="button" className={styles.activityAction} onClick={() => start(() => router.refresh())} disabled={pending}>
+        {pending ? 'Conectando…' : 'Reintentar'}
+      </button>
+    </div>
   );
 }

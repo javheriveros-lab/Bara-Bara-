@@ -2,6 +2,7 @@ import type { ListingItem, ServiceItem } from '@bara/shared';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { HeroCarousel } from '@/components/Home/HeroCarousel';
+import { HERO_SLIDES } from '@/components/Home/hero-slides';
 import { CategoryGrid, ProductRow, ShortcutCards, TrustStrip } from '@/components/Home/HomeSections';
 import styles from '@/components/Home/Home.module.css';
 import { FeedSkeleton } from '@/components/Loading/ThunderLoader';
@@ -9,6 +10,7 @@ import { EmptyStreet } from '@/components/Punk/EmptyStreet';
 import { SignalLost } from '@/components/Punk/SignalLost';
 import { apiFetch } from '@/lib/api';
 import { listingToCard, serviceToCard } from '@/lib/cards';
+import { getHeroActivity } from '@/lib/hero-activity';
 import { feedFilterFromSlug } from '@/lib/kinds';
 import { getCurrentUser } from '@/lib/session';
 
@@ -27,7 +29,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 
   return (
     <main className={styles.page}>
-      <HeroCarousel />
+      <Suspense fallback={<HeroCarousel activity={null} />}>
+        <Hero colonia={user?.neighborhood ?? null} />
+      </Suspense>
       <div className={styles.container}>
         <ShortcutCards user={user} />
         <Suspense
@@ -43,6 +47,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       </div>
     </main>
   );
+}
+
+/** Carrusel con la actividad real de la colonia (o de todas, si la persona no tiene colonia). */
+async function Hero({ colonia }: { colonia: string | null }) {
+  const activity = await getHeroActivity(
+    HERO_SLIDES.map((s) => s.focus),
+    colonia,
+  );
+  return <HeroCarousel activity={activity} />;
 }
 
 /** Una sola consulta de objetos y otra de servicios alimentan todas las filas y las fotos de categorías. */
