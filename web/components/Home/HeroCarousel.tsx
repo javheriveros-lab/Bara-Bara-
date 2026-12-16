@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import type { ActivityItem, HeroActivity } from '@/lib/hero-activity';
-import { ChevronIcon } from '../icons';
+import { ChevronIcon, ShieldCheckIcon } from '../icons';
 import { HERO_SLIDES as SLIDES, type HeroSlide } from './hero-slides';
 import styles from './Home.module.css';
 
@@ -91,7 +91,7 @@ export function HeroCarousel({ activity }: { activity: HeroActivity | null }) {
                 {/* Sello de confianza: va con la leyenda para no saturar el retrato. */}
                 <p className={styles.badgeSafe}>
                   <span className={styles.badgeCheck} aria-hidden>
-                    ✓
+                    <ShieldCheckIcon size={14} />
                   </span>
                   Quedan en un lugar público
                 </p>
@@ -147,7 +147,7 @@ function HeroStage({
         <img
           src={`/hero/${p}-720.webp`}
           srcSet={`/hero/${p}-360.webp 360w, /hero/${p}-720.webp 720w`}
-          sizes="(max-width: 860px) 150px, 240px"
+          sizes="(max-width: 860px) 92vw, 250px"
           alt={slide.portrait.alt}
           width={720}
           height={960}
@@ -157,13 +157,13 @@ function HeroStage({
           decoding="async"
         />
         <span className={styles.portraitDots} aria-hidden />
+        <p className={styles.badgeZero}>
+          <strong>0%</strong> comisión en intercambios
+        </p>
       </figure>
 
       <ActivityCard activity={activity} items={activity?.state === 'ok' ? activity.slides[slideIndex] : undefined} eager={eager} />
 
-      <p className={styles.badgeZero}>
-        <strong>0%</strong> comisión en intercambios
-      </p>
     </div>
   );
 }
