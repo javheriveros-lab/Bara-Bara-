@@ -580,39 +580,40 @@
   .stage {
     display: contents;
   }
+  /* Franja: foto completa 16:9 de borde a borde, sin recorte ni halo. */
   .portrait {
     order: -1;
     position: relative;
     top: auto;
     right: auto;
-    width: 100%;
+    width: auto;
     height: auto;
-    aspect-ratio: 1;
-    margin: 0 0 18px;
+    aspect-ratio: 16 / 9;
+    margin: -18px -16px 22px;
+    overflow: hidden;
   }
-  /* El halo asoma como dos arcos arriba y abajo del retrato. */
-  .halo {
-    top: 52%;
-    width: 92%;
-    height: auto;
-    aspect-ratio: 1;
+  .slide .portraitImg {
+    object-fit: cover;
+    object-position: 50% 40%;
+    filter: none;
+    transform: none;
+    /* La franja se funde con el fondo (sea cual sea el degradado) donde empieza el título. */
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    mask-image: linear-gradient(#000 60%, transparent);
   }
+  .halo,
   .portraitDots {
-    left: 8%;
-    right: auto;
-    bottom: 18px;
-    width: 34%;
-    height: 60px;
+    display: none;
   }
   .badgeZero {
-    top: 6px;
-    right: 4px;
-    width: 84px;
-    height: 84px;
-    font-size: 0.56rem;
+    top: 12px;
+    right: 12px;
+    width: 80px;
+    height: 80px;
+    font-size: 0.54rem;
   }
   .badgeZero strong {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
   .slideCopy {
     gap: 10px;

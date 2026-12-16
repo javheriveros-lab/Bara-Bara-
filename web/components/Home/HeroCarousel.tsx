@@ -139,23 +139,34 @@ function HeroStage({
   eager: boolean;
 }) {
   const p = slide.portrait.src;
+  const b = slide.band;
   return (
     <div className={styles.stage}>
       <figure className={styles.portrait}>
         <span className={styles.halo} aria-hidden />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/hero/${p}-720.webp`}
-          srcSet={`/hero/${p}-360.webp 360w, /hero/${p}-720.webp 720w`}
-          sizes="(max-width: 860px) 72vw, 300px"
-          alt={slide.portrait.alt}
-          width={720}
-          height={960}
-          className={styles.portraitImg}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
-          decoding="async"
-        />
+        {/* Celular: foto completa en franja horizontal. Escritorio: recorte de collage.
+            Las fotos son ambientación (el contenido real está en el cuadro de actividad), por eso alt="". */}
+        <picture>
+          <source
+            media="(max-width: 860px)"
+            srcSet={`/hero/${b}-480.webp 480w, /hero/${b}-960.webp 960w`}
+            sizes="100vw"
+            width={960}
+            height={540}
+          />
+          <img
+            src={`/hero/${p}-720.webp`}
+            srcSet={`/hero/${p}-360.webp 360w, /hero/${p}-720.webp 720w`}
+            sizes="300px"
+            alt=""
+            width={720}
+            height={960}
+            className={styles.portraitImg}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
+            decoding="async"
+          />
+        </picture>
         <span className={styles.portraitDots} aria-hidden />
         <p className={styles.badgeZero}>
           <strong>0%</strong> comisión en intercambios
