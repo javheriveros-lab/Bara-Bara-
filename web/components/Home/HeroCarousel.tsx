@@ -157,7 +157,7 @@ function HeroStage({
           <img
             src={`/hero/${p}-720.webp`}
             srcSet={`/hero/${p}-360.webp 360w, /hero/${p}-720.webp 720w`}
-            sizes="300px"
+            sizes="250px"
             alt=""
             width={720}
             height={960}

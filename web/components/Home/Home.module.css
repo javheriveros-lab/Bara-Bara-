@@ -370,24 +370,24 @@
   color: #fff;
 }
 
-/* Retrato estilo collage: la silueta recortada con borde de papel, sobre el fondo de la página,
-   detrás del borde derecho del cuadro, con halo circular y cuadrícula de puntos. */
+/* Retrato: detrás del borde derecho del cuadro, con halo circular y cuadrícula de puntos.
+   Sin marco: la foto se difumina en sus orillas con el fondo. */
 .portrait {
   position: absolute;
   z-index: 1;
-  top: 4px;
-  right: -12px;
-  width: 300px;
-  height: 400px;
+  top: 34px;
+  right: 4px;
+  width: 250px;
+  height: 336px;
   margin: 0;
 }
 
 .halo {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: 380px;
-  height: 380px;
+  top: 44%;
+  width: 360px;
+  height: 360px;
   border: 1px dashed rgba(255, 64, 170, 0.45);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(225, 0, 140, 0.32) 0%, rgba(124, 30, 255, 0.16) 45%, transparent 68%);
@@ -399,23 +399,24 @@
   position: relative;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
-  /* Recorte de papel levantado: la sombra sigue el contorno de tijera, no una caja. */
-  filter: drop-shadow(2px 10px 12px rgba(3, 2, 14, 0.6)) drop-shadow(-8px 0 24px rgba(225, 0, 140, 0.28));
-  transform: rotate(-2.5deg);
-  transform-origin: 50% 100%;
-}
-
-.slide:nth-child(even) .portraitImg {
-  transform: rotate(2deg);
+  object-fit: cover;
+  object-position: 50% 18%;
+  /* Orillas difuminadas: dos degradados (horizontal y vertical) que se intersectan. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(transparent, #000 12%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(transparent, #000 12%, #000 80%, transparent);
+  mask-composite: intersect;
 }
 
 .portraitDots {
   position: absolute;
-  left: 34px;
-  right: 34px;
-  bottom: 18px;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
   height: 64px;
   background: radial-gradient(rgba(255, 255, 255, 0.55) 1.3px, transparent 1.8px) 0 0 / 12px 12px;
   -webkit-mask-image: linear-gradient(transparent, #000 70%);
@@ -427,8 +428,8 @@
 .badgeZero {
   position: absolute;
   z-index: 3;
-  top: -4px;
-  right: -6px;
+  top: -34px;
+  right: -18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -554,9 +555,8 @@
     width: 330px;
   }
   .portrait {
-    right: -8px;
-    width: 240px;
-    height: 320px;
+    width: 200px;
+    height: 290px;
   }
   .halo {
     width: 300px;
@@ -599,7 +599,9 @@
     transform: none;
     /* La franja se funde con el fondo (sea cual sea el degradado) donde empieza el título. */
     -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    -webkit-mask-composite: source-over;
     mask-image: linear-gradient(#000 60%, transparent);
+    mask-composite: add;
   }
   .halo,
   .portraitDots {
