@@ -451,23 +451,18 @@
 }
 
 .badgeSafe {
-  position: absolute;
-  z-index: 3;
-  right: -18px;
-  bottom: 4px;
-  display: flex;
+  margin: 6px 0 0;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  padding: 8px 16px 8px 8px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-pill);
-  background: #fff;
-  color: #1a0b3d;
-  font-size: 0.82rem;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.86rem;
+  font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 16px 30px -12px rgba(3, 2, 14, 0.85);
-  transform: rotate(-3deg);
 }
 
 .badgeCheck {
@@ -635,12 +630,7 @@
     font-size: 1.3rem;
   }
   .badgeSafe {
-    top: 98px;
-    right: auto;
-    bottom: auto;
-    left: 0;
-    padding: 6px 12px 6px 6px;
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
   .badgeCheck {
     width: 20px;

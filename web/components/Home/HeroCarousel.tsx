@@ -88,6 +88,13 @@ export function HeroCarousel({ activity }: { activity: HeroActivity | null }) {
                 <Link href={s.cta.href} className={styles.slideCta}>
                   {s.cta.label}
                 </Link>
+                {/* Sello de confianza: va con la leyenda para no saturar el retrato. */}
+                <p className={styles.badgeSafe}>
+                  <span className={styles.badgeCheck} aria-hidden>
+                    ✓
+                  </span>
+                  Quedan en un lugar público
+                </p>
               </div>
               <HeroStage slide={s} activity={activity} slideIndex={i} eager={i === 0} />
             </div>
@@ -119,7 +126,7 @@ export function HeroCarousel({ activity }: { activity: HeroActivity | null }) {
   );
 }
 
-/** Zona derecha: cuadro de actividad + retrato con halo, puntos y dos insignias flotantes. */
+/** Zona derecha: cuadro de actividad + retrato con halo, puntos e insignia del 0%. */
 function HeroStage({
   slide,
   activity,
@@ -156,12 +163,6 @@ function HeroStage({
 
       <p className={styles.badgeZero}>
         <strong>0%</strong> comisión en intercambios
-      </p>
-      <p className={styles.badgeSafe}>
-        <span className={styles.badgeCheck} aria-hidden>
-          ✓
-        </span>
-        Quedan en un lugar público
       </p>
     </div>
   );

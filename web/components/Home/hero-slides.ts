@@ -39,7 +39,7 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     title: 'Publica gratis, vende o ofrece tu oficio',
     text: 'Solo pagas 5% cuando cierras un trato de venta, renta o servicio.',
     cta: { label: 'Publicar', href: '/publicar' },
-    portrait: { src: 'vecina-cardigan', alt: 'Vecina sonriente con visor holográfico y suéter claro' },
+    portrait: { src: 'vecino-plomero', alt: 'Plomero con visor holográfico verde y llave stillson al hombro' },
     focus: ['SALE', 'SERVICE'],
     tone: 'indigo',
   },
