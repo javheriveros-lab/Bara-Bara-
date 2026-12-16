@@ -370,23 +370,24 @@
   color: #fff;
 }
 
-/* Retrato: detrás del borde derecho del cuadro, con halo circular y cuadrícula de puntos. */
+/* Retrato estilo collage: la silueta recortada con borde de papel, sobre el fondo de la página,
+   detrás del borde derecho del cuadro, con halo circular y cuadrícula de puntos. */
 .portrait {
   position: absolute;
   z-index: 1;
-  top: 34px;
-  right: 4px;
-  width: 250px;
-  height: 336px;
+  top: 4px;
+  right: -12px;
+  width: 300px;
+  height: 400px;
   margin: 0;
 }
 
 .halo {
   position: absolute;
   left: 50%;
-  top: 44%;
-  width: 360px;
-  height: 360px;
+  top: 46%;
+  width: 380px;
+  height: 380px;
   border: 1px dashed rgba(255, 64, 170, 0.45);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(225, 0, 140, 0.32) 0%, rgba(124, 30, 255, 0.16) 45%, transparent 68%);
@@ -398,20 +399,26 @@
   position: relative;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 18%;
-  border-radius: 22px;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    -12px 0 40px -10px rgba(225, 0, 140, 0.55),
-    0 30px 60px -24px rgba(3, 2, 14, 0.9);
+  object-fit: contain;
+  object-position: 50% 100%;
+  /* La sombra sigue la silueta (papel recortado), no una caja. */
+  filter: drop-shadow(0 14px 18px rgba(3, 2, 14, 0.55)) drop-shadow(-10px 0 26px rgba(225, 0, 140, 0.35));
+  transform: rotate(-2.5deg);
+  transform-origin: 50% 100%;
+  /* El corte inferior de la foto se funde con el fondo. */
+  -webkit-mask-image: linear-gradient(#000 80%, transparent 99%);
+  mask-image: linear-gradient(#000 80%, transparent 99%);
+}
+
+.slide:nth-child(even) .portraitImg {
+  transform: rotate(2deg);
 }
 
 .portraitDots {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 10px;
+  left: 34px;
+  right: 34px;
+  bottom: 18px;
   height: 64px;
   background: radial-gradient(rgba(255, 255, 255, 0.55) 1.3px, transparent 1.8px) 0 0 / 12px 12px;
   -webkit-mask-image: linear-gradient(transparent, #000 70%);
@@ -423,8 +430,8 @@
 .badgeZero {
   position: absolute;
   z-index: 3;
-  top: -34px;
-  right: -18px;
+  top: -4px;
+  right: -6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -550,8 +557,9 @@
     width: 330px;
   }
   .portrait {
-    width: 200px;
-    height: 290px;
+    right: -8px;
+    width: 240px;
+    height: 320px;
   }
   .halo {
     width: 300px;
@@ -582,33 +590,26 @@
     right: auto;
     width: 100%;
     height: auto;
-    aspect-ratio: 5 / 4;
-    margin: 0 0 22px;
-  }
-  .portraitImg {
-    object-position: 50% 22%;
-    border-radius: 24px;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.1),
-      0 26px 50px -24px rgba(225, 0, 140, 0.55);
+    aspect-ratio: 1;
+    margin: 0 0 18px;
   }
   /* El halo asoma como dos arcos arriba y abajo del retrato. */
   .halo {
-    top: 50%;
-    width: 118%;
+    top: 52%;
+    width: 92%;
     height: auto;
     aspect-ratio: 1;
   }
   .portraitDots {
-    left: 16px;
+    left: 8%;
     right: auto;
-    bottom: 14px;
-    width: 40%;
-    height: 54px;
+    bottom: 18px;
+    width: 34%;
+    height: 60px;
   }
   .badgeZero {
-    top: -10px;
-    right: -6px;
+    top: 6px;
+    right: 4px;
     width: 84px;
     height: 84px;
     font-size: 0.56rem;
@@ -663,7 +664,7 @@
 /* Celular angosto de verdad: el retrato no se come la pantalla. */
 @media (max-width: 400px) {
   .portrait {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 6 / 5;
   }
 }
 
