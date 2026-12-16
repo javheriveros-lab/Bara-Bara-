@@ -126,7 +126,7 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
           {failed ? (
             <SignalLost />
           ) : cards.length === 0 ? (
-            <EmptyStreet section={q ? `“${q}”` : (categoria || filter?.label)} />
+            <EmptyStreet section={q ? `“${q}”` : (categoria || filter?.label)} searched={Boolean(q)} />
           ) : (
             <div className={store.grid}>
               {cards.map((card) => (

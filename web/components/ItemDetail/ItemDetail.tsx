@@ -128,6 +128,9 @@ export function ItemDetail(props: ItemDetailProps) {
         ) : (
           <p className={styles.unavailable}>Esta publicación ya no está disponible.</p>
         )}
+        {kind !== 'BARTER' && (props.negotiate.viewer === 'owner' || available) && (
+          <PaymentOptions kind={kind} {...props.negotiate} />
+        )}
         {props.negotiate.viewer !== 'owner' && (
           <SaveButton
             kind={'listingId' in props.negotiate.target ? 'listing' : 'service'}
@@ -211,6 +214,53 @@ function Negotiate({
       </button>
       <p className={styles.negotiateNote}>Chatea directo. Tu email y teléfono nunca se comparten.</p>
     </form>
+  );
+}
+
+/**
+ * Formas de pago. Bara Bara es solo digital: el comprador transfiere por SPEI directo a la cuenta
+ * del vendedor, que ve en el chat al confirmar el trato. No se acepta efectivo.
+ */
+function PaymentOptions({ kind, target, back, viewer }: NegotiateProps & { kind: CardKind }) {
+  const when = kind === 'SERVICE' ? 'al confirmar el servicio' : 'al confirmar el trato';
+  return (
+    <section className={styles.payments} aria-labelledby="formas-de-pago">
+      <h2 id="formas-de-pago" className={styles.paymentsTitle}>
+        Formas de pago
+      </h2>
+      {viewer === 'owner' ? (
+        <p className={styles.paymentsNote}>
+          Te pagan por transferencia SPEI a tu CLABE, que solo ve quien confirma el trato.{' '}
+          <Link href="/perfil/editar#cobros">Revisar mi cuenta</Link>
+        </p>
+      ) : (
+        <>
+          {viewer === 'guest' ? (
+            <Link href={`/entrar?next=${encodeURIComponent(back)}`} className={styles.payButton}>
+              <span className={styles.payBadge} aria-hidden>SPEI</span>
+              Pagar por transferencia
+            </Link>
+          ) : (
+            <form action={startConversationAction}>
+              {'listingId' in target ? (
+                <input type="hidden" name="listingId" value={target.listingId} />
+              ) : (
+                <input type="hidden" name="serviceId" value={target.serviceId} />
+              )}
+              <input type="hidden" name="back" value={back} />
+              <button type="submit" className={styles.payButton}>
+                <span className={styles.payBadge} aria-hidden>SPEI</span>
+                Pagar por transferencia
+              </button>
+            </form>
+          )}
+          <p className={styles.paymentsNote}>
+            Desde la app de tu banco, directo a la cuenta de quien publica. Verás su CLABE en el chat {when}.
+          </p>
+        </>
+      )}
+      <p className={styles.noCash}>Solo pagos digitales · No se acepta efectivo</p>
+    </section>
   );
 }
 

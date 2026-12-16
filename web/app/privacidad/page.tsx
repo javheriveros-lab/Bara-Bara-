@@ -44,6 +44,10 @@ export default function PrivacidadPage() {
           No guardamos números de tarjeta ni contraseñas bancarias.
         </li>
         <li>
+          <strong>Cuenta para recibir pagos:</strong> CLABE y nombre del titular que registras para vender, rentar u
+          ofrecer servicios. Solo se muestran a la persona que confirma un trato contigo, para que te transfiera.
+        </li>
+        <li>
           <strong>Datos técnicos:</strong> dirección IP y datos del navegador, usados para seguridad (límite de intentos y
           prevención de abuso) y para detectar errores.
         </li>

@@ -29,6 +29,8 @@
    Do instead: quick shots at 500px with `--virtual-time-budget=10000` (otherwise the loader shows); true 390px needs CDP device metrics.
 
 ## Shell & Command Reliability
+0. **[2026-12-15] Several `dev:backend` runs pile up (10 node procs) and fight over :4000 (EADDRINUSE, API "disappears")**
+   Do instead: for QA run ONE `node backend/dist/main` after `--filter backend build`; before restarting, kill every node whose command line contains `Bara Bara\backend`.
 1. **[2026-10-10] Bash heredocs with quotes/backticks in TSX break (`unexpected EOF`)**
    Do instead: write files with Write/Edit, or Python with a `<<'PYEOF'` heredoc.
 2. **[2026-10-10] Backticks inside `node -e "..."` get eaten by bash**
@@ -39,6 +41,13 @@
    Do instead: it's a Next dev worker crash (stale `.next`), not app code; stop dev, delete `web/.next`, restart.
 5. **[2026-10-10] Expo export fails: "Cannot find module 'jscodeshift'"**
    Do instead: ask before `npx pnpm@9.15.0 --filter mobile add -D jscodeshift`; validate mobile with `tsc` meanwhile.
+
+11. **[2026-12-15] Headless Edge left running holds the CDP port; next run attaches to the stale one and hangs**
+   Do instead: close Edge with `taskkill /PID <pid> /T /F` (not `proc.kill()`); always wrap QA scripts in `timeout`.
+12. **[2026-12-15] `document.querySelector('[name="description"]')` matches `<meta name="description">` first**
+   Do instead: scope field lookups to `main [name=...]`; CSS `text-transform` makes `innerText` uppercase, so compare case-insensitively.
+13. **[2026-12-15] Web lint = `npx pnpm@9.15.0 --filter web lint` (ESLint 9 flat config, next/core-web-vitals + next/typescript)**
+   Do instead: keep `web/eslint.config.mjs`; `next lint` is deprecated and prompts interactively.
 
 ## Domain Behavior Guardrails
 1. **[2026-10-10] Web uses CSS Modules, not Tailwind (even if the prompt says Tailwind)**
@@ -53,6 +62,9 @@
    Do instead: read DESIGN.md before UI work; one red→violet gradient CTA per screen, no blur inside cards, background stays in `body::before`.
 6. **[2026-10-17] Next 15 streams metadata into <body> for non-bot UAs (Lighthouse reports "no meta description")**
    Do instead: keep `htmlLimitedBots: /.*/` in `web/next.config.ts`; measure perf on `next build` + `next start`, never on dev.
+
+7. **[2026-12-15] Protected pages use `requireUser(next)` from `web/lib/session.ts`, never `getCurrentUser()` + redirect**
+   Do instead: requireUser sends to /entrar only without session or on 401/403; if the API is down it throws → error.tsx "sin señal" (doesn't fake a logout).
 
 ## User Directives
 1. **[2026-10-10] Reply in Spanish; terse (caveman) when asked**

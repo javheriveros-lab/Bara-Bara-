@@ -27,6 +27,7 @@ export class ListingsService {
 
   async create(ownerId: string, dto: CreateListingDto) {
     await this.billing.assertCanPublish(ownerId);
+    if (dto.type !== 'BARTER') await this.billing.assertPayoutReady(ownerId);
     this.uploads.assertOwnImages(dto.images, ownerId);
     return this.prisma.listing.create({
       data: {

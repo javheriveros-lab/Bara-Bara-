@@ -142,6 +142,23 @@ export class DealsService {
     return cancelled;
   }
 
+  /** Datos SPEI del vendedor, solo para el comprador de un trato confirmado con dinero de por medio. */
+  async payTo(dealId: string, userId: string) {
+    const deal = await this.prisma.deal.findUnique({
+      where: { id: dealId },
+      select: { buyerId: true, sellerId: true, status: true, kind: true },
+    });
+    if (!deal || (deal.buyerId !== userId && deal.sellerId !== userId)) throw new NotFoundException('Trato no encontrado');
+    if (deal.buyerId !== userId) throw new ForbiddenException('Solo quien paga ve estos datos');
+    if (deal.status !== 'CONFIRMED' || deal.kind === 'BARTER') return { payTo: null };
+    const seller = await this.prisma.user.findUnique({
+      where: { id: deal.sellerId },
+      select: { payoutClabe: true, payoutBeneficiary: true },
+    });
+    if (!seller?.payoutClabe || !seller.payoutBeneficiary) return { payTo: null };
+    return { payTo: { clabe: seller.payoutClabe, beneficiary: seller.payoutBeneficiary } };
+  }
+
   /** Mismo 404 si no existe o si no participa, para no revelar tratos ajenos. */
   private async findForParticipant(dealId: string, userId: string) {
     const deal = await this.prisma.deal.findUnique({ where: { id: dealId } });

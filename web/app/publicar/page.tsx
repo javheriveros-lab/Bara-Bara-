@@ -1,13 +1,12 @@
 import type { CardKind, CommissionSummary } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { ImagePlusIcon } from '@/components/icons';
 import { PublishForm } from '@/components/PublishForm/PublishForm';
 import { apiFetch } from '@/lib/api';
 import { kindFromSlug, sectionOf, SLUG_BY_KIND } from '@/lib/kinds';
 import { formatMoney } from '@/lib/format';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from './publicar.module.css';
 
 export const metadata: Metadata = { title: 'Publicar · Bara Bara' };
@@ -21,8 +20,7 @@ const KINDS: { kind: CardKind; title: string; heading: string; text: string }[] 
 
 export default async function PublicarPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { tipo } = await searchParams;
-  const user = await getCurrentUser();
-  if (!user) redirect(`/entrar?next=${encodeURIComponent(tipo ? `/publicar?tipo=${tipo}` : '/publicar')}`);
+  const user = await requireUser(tipo ? `/publicar?tipo=${tipo}` : '/publicar');
 
   const kind = kindFromSlug(tipo);
   const selected = KINDS.find((k) => k.kind === kind);
@@ -67,6 +65,27 @@ export default async function PublicarPage({ searchParams }: { searchParams: Pro
             </Link>
           ))}
         </nav>
+      </main>
+    );
+  }
+
+  // Solo pagos digitales: para cobrar (venta, renta, servicio) hace falta la CLABE. La API también lo exige.
+  if (selected.kind !== 'BARTER' && !(user.payoutClabe && user.payoutBeneficiary)) {
+    return (
+      <main className={styles.main}>
+        <Link href="/publicar" className={styles.back}>
+          ← Cambiar tipo
+        </Link>
+        <header className={styles.header}>
+          <h1>Primero, ¿dónde te pagan?</h1>
+          <p>
+            En Bara Bara todos los pagos son por transferencia SPEI, directo a tu cuenta: no se acepta efectivo. Agrega tu
+            CLABE y vuelve a publicar. Solo la ve quien confirma un trato contigo.
+          </p>
+        </header>
+        <Link href="/perfil/editar#cobros" className={styles.payCta}>
+          Agregar mi CLABE
+        </Link>
       </main>
     );
   }

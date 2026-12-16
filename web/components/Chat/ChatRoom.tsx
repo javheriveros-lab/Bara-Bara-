@@ -252,7 +252,7 @@ export function ChatRoom({
         )}
 
         <p className={styles.privacy}>
-          Tu email y teléfono nunca se comparten. Acuerden un punto de encuentro seguro y revisen el objeto antes de pagar.
+          Tu email y teléfono nunca se comparten. Paga solo por transferencia SPEI a la CLABE que aparece al confirmar el trato: no se acepta efectivo.
         </p>
 
         {messages.map((m, i) => {

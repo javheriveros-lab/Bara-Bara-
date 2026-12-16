@@ -1,10 +1,10 @@
 'use client';
 
-import { COMMISSION_RATE, formatRate, splitAmount, type CardKind, type Deal } from '@bara/shared';
+import { bankFromClabe, COMMISSION_RATE, formatClabe, formatRate, splitAmount, type CardKind, type Deal, type PayTo } from '@bara/shared';
 import { AnimatePresence, m } from 'framer-motion';
 import Link from 'next/link';
-import { useState, useTransition } from 'react';
-import { cancelDealAction, confirmDealAction, proposeDealAction, type DealActionResult } from '@/lib/deal-actions';
+import { useEffect, useState, useTransition } from 'react';
+import { cancelDealAction, confirmDealAction, getPayToAction, proposeDealAction, type DealActionResult } from '@/lib/deal-actions';
 import { formatMoney } from '@/lib/format';
 import { SPRING_SNAP } from '@/components/Motion/MotionProvider';
 import styles from './Chat.module.css';
@@ -204,6 +204,7 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
             </>
           )}
         </p>
+        {role === 'buyer' && !barter && <PayBox dealId={deal.id} amount={deal.amount} deposit={deal.rentalDeposit} otherName={otherName} />}
         {role === 'seller' && repeatable && (
           <div className={styles.dealActions}>
             <button type="button" className={styles.dealGhost} onClick={() => setOpen(true)}>
@@ -229,4 +230,74 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
     );
   }
   return null;
+}
+
+/**
+ * Cómo pagar el trato: transferencia SPEI directo a la cuenta del vendedor. No se acepta efectivo.
+ * La CLABE se pide al confirmar y solo la recibe quien paga.
+ */
+function PayBox({ dealId, amount, deposit, otherName }: { dealId: string; amount: number; deposit: number | null; otherName: string }) {
+  const [payTo, setPayTo] = useState<PayTo | null | undefined>(undefined);
+  const [copied, setCopied] = useState<string>();
+
+  useEffect(() => {
+    let alive = true;
+    getPayToAction(dealId).then((p) => alive && setPayTo(p));
+    return () => {
+      alive = false;
+    };
+  }, [dealId]);
+
+  const copy = (label: string, text: string) => {
+    navigator.clipboard?.writeText(text).then(
+      () => setCopied(label),
+      () => setCopied(undefined),
+    );
+  };
+
+  if (payTo === undefined) return <p className={styles.payLoading}>Cargando datos de pago…</p>;
+  if (payTo === null) {
+    return (
+      <p className={styles.payBox}>
+        {otherName} todavía no agrega su CLABE. Pídesela por aquí: en Bara Bara solo se paga por transferencia, no en efectivo.
+      </p>
+    );
+  }
+  const bank = bankFromClabe(payTo.clabe);
+  return (
+    <div className={styles.payBox} aria-label="Pagar por transferencia SPEI">
+      <p className={styles.payTitle}>Paga por transferencia SPEI</p>
+      <dl className={styles.payData}>
+        <div>
+          <dt>Monto</dt>
+          <dd>
+            {formatMoney(amount + (deposit ?? 0))}
+            {deposit ? ` (incluye fianza de ${formatMoney(deposit)}, se devuelve)` : ''}
+          </dd>
+        </div>
+        <div>
+          <dt>CLABE</dt>
+          <dd>
+            <span className={styles.payClabe}>{formatClabe(payTo.clabe)}</span>
+            <button type="button" className={styles.payCopy} onClick={() => copy('clabe', payTo.clabe)}>
+              {copied === 'clabe' ? 'Copiada ✓' : 'Copiar'}
+            </button>
+          </dd>
+        </div>
+        <div>
+          <dt>Titular</dt>
+          <dd>{payTo.beneficiary}</dd>
+        </div>
+        {bank && (
+          <div>
+            <dt>Banco</dt>
+            <dd>{bank}</dd>
+          </div>
+        )}
+      </dl>
+      <p className={styles.payNote}>
+        Transfiere desde la app de tu banco y avisa por aquí. Revisa el objeto o servicio antes de pagar. No se acepta efectivo.
+      </p>
+    </div>
+  );
 }

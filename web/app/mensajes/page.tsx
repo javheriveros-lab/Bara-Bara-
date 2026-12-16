@@ -1,16 +1,14 @@
 import type { ConversationSummary } from '@bara/shared';
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import styles from '@/components/Chat/Chat.module.css';
 import { ConversationList } from '@/components/Chat/ConversationList';
 import { apiFetch } from '@/lib/api';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Mensajes · Bara Bara' };
 
 export default async function MensajesPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/mensajes');
+  const user = await requireUser('/mensajes');
 
   const inbox = await apiFetch<ConversationSummary[]>('/conversations', { token: await getSessionToken() });
 

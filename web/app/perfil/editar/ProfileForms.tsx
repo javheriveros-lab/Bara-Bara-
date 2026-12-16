@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Field, FormError, FormSuccess, SubmitButton } from '@/components/form/Field';
-import { changePasswordAction, updateProfileAction } from '@/lib/account-actions';
+import { changePasswordAction, updatePayoutAction, updateProfileAction } from '@/lib/account-actions';
 import type { FormState } from '@/lib/form-state';
 import styles from '../perfil.module.css';
 
@@ -32,6 +32,40 @@ export function ProfileForm({ displayName, neighborhood }: { displayName: string
       />
       <SubmitButton pending={pending} pendingLabel="Guardando…">
         Guardar cambios
+      </SubmitButton>
+    </form>
+  );
+}
+
+/** CLABE y titular: a donde te transfieren cuando vendes, rentas o das un servicio. */
+export function PayoutForm({ clabe, beneficiary }: { clabe: string; beneficiary: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(updatePayoutAction, {});
+  const v = state.values ?? { payoutClabe: clabe, payoutBeneficiary: beneficiary };
+  return (
+    <form action={action} className={styles.stack} noValidate>
+      <FormSuccess message={state.ok} />
+      <FormError message={state.message} />
+      <Field
+        name="payoutClabe"
+        label="CLABE interbancaria"
+        inputMode="numeric"
+        autoComplete="off"
+        defaultValue={v.payoutClabe}
+        error={state.fields?.payoutClabe}
+        hint="18 dígitos. En la app de tu banco: tu cuenta → Datos de la cuenta o Compartir CLABE."
+        maxLength={22}
+      />
+      <Field
+        name="payoutBeneficiary"
+        label="Titular de la cuenta"
+        autoComplete="name"
+        defaultValue={v.payoutBeneficiary}
+        error={state.fields?.payoutBeneficiary}
+        hint="Tal como aparece en tu banco."
+        maxLength={80}
+      />
+      <SubmitButton pending={pending} pendingLabel="Guardando…">
+        Guardar cuenta
       </SubmitButton>
     </form>
   );

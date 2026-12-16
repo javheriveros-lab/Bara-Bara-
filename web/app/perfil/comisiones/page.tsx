@@ -1,11 +1,10 @@
 import { CARD_KIND_LABEL, COMMISSION_DUE_DAYS, type CommissionPaymentStatus, type CommissionSummary } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { ReliableIcon } from '@/components/icons';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from '../perfil.module.css';
 import { CopyButton, CreatePaymentForm, ProofForm } from './PaymentForms';
 
@@ -23,8 +22,7 @@ const PAYMENT_STATUS: Record<CommissionPaymentStatus, string> = {
 };
 
 export default async function ComisionesPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/perfil/comisiones');
+  await requireUser('/perfil/comisiones');
 
   const token = await getSessionToken();
   const [summary, uploads] = await Promise.all([

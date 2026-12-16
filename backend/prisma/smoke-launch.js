@@ -102,6 +102,24 @@ const listingBody = (title) => ({
   check('entrar con la contraseña nueva', login.status === 200 && login.data?.accessToken, login.data);
   const ownerToken = login.data?.accessToken ?? owner.token;
 
+  console.log('Solo pagos digitales');
+  const noClabe = await call('POST', '/listings', { token: ownerToken, body: listingBody(`Sin CLABE ${run}`) });
+  check('publicar venta sin CLABE → 400', noClabe.status === 400 && noClabe.data?.code === 'PAYOUT_REQUIRED', noClabe.data);
+  const barterNoClabe = await call('POST', '/listings', {
+    token: ownerToken,
+    body: { ...listingBody(`Trueque ${run}`), type: 'BARTER', price: undefined, barterWants: ['libros'] },
+  });
+  check('trueque sin CLABE → 201', barterNoClabe.status === 201, barterNoClabe.data);
+  const badClabe = await call('PATCH', '/users/me', { token: ownerToken, body: { payoutClabe: '002180012345678901', payoutBeneficiary: 'Prueba' } });
+  check('CLABE con dígito verificador incorrecto → 400', badClabe.status === 400, badClabe.data);
+  const goodClabe = await call('PATCH', '/users/me', {
+    token: ownerToken,
+    body: { payoutClabe: '002 180 01234567890 6', payoutBeneficiary: 'Prueba Editada' },
+  });
+  check('guardar CLABE válida', goodClabe.status === 200 && goodClabe.data?.payoutClabe === '002180012345678906', goodClabe.data);
+  const publicOwner = await call('GET', `/users/${ownerRow.id}`);
+  check('la CLABE no sale en el perfil público', publicOwner.status === 200 && !('payoutClabe' in (publicOwner.data ?? {})), publicOwner.data);
+
   console.log('Mis publicaciones');
   const created = await call('POST', '/listings', { token: ownerToken, body: listingBody(`Taladro prueba ${run}`) });
   check('publicar', created.status === 201, created.data);
@@ -125,6 +143,21 @@ const listingBody = (title) => ({
   check('borrar', removed.status === 200, removed.data);
   const gone = await call('GET', `/listings/${id}`);
   check('borrada → 404 en el detalle', gone.status === 404, gone.status);
+
+  console.log('Pago del trato por SPEI');
+  const sale = await call('POST', '/listings', { token: ownerToken, body: listingBody(`Bici ${run}`) });
+  const conv = await call('POST', '/conversations', { token: other.token, body: { listingId: sale.data?.id } });
+  const proposed = await call('POST', `/conversations/${conv.data?.id}/deal`, { token: ownerToken, body: { amount: 140 } });
+  const early = await call('GET', `/deals/${proposed.data?.id}/pay-to`, { token: other.token });
+  check('antes de confirmar no se ve la CLABE', early.status === 200 && early.data?.payTo === null, early.data);
+  const confirmed = await call('POST', `/deals/${proposed.data?.id}/confirm`, { token: other.token });
+  check('confirmar trato', confirmed.status === 200, confirmed.data);
+  const payTo = await call('GET', `/deals/${proposed.data?.id}/pay-to`, { token: other.token });
+  check('el comprador ve la CLABE del vendedor', payTo.status === 200 && payTo.data?.payTo?.clabe === '002180012345678906', payTo.data);
+  const sellerPayTo = await call('GET', `/deals/${proposed.data?.id}/pay-to`, { token: ownerToken });
+  check('el vendedor no la pide → 403', sellerPayTo.status === 403, sellerPayTo.status);
+  const strangerPayTo = await call('GET', `/deals/${proposed.data?.id}/pay-to`, { token: admin.token });
+  check('un tercero → 404', strangerPayTo.status === 404, strangerPayTo.status);
 
   console.log('Reportes y moderación');
   await prisma.user.update({ where: { email: admin.email }, data: { role: 'ADMIN' } });
@@ -172,6 +205,13 @@ const listingBody = (title) => ({
     const users = await prisma.user.findMany({ where: { email: { endsWith: `${run}@barabara.test` } }, select: { id: true } });
     const ids = users.map((u) => u.id);
     if (ids.length) {
+      const convs = await prisma.conversationParticipant.findMany({ where: { userId: { in: ids } }, select: { conversationId: true } });
+      const convIds = [...new Set(convs.map((c) => c.conversationId))];
+      await prisma.message.deleteMany({ where: { conversationId: { in: convIds } } });
+      await prisma.deal.deleteMany({ where: { OR: [{ sellerId: { in: ids } }, { buyerId: { in: ids } }] } });
+      await prisma.conversationParticipant.deleteMany({ where: { conversationId: { in: convIds } } });
+      await prisma.conversation.deleteMany({ where: { id: { in: convIds } } });
+      await prisma.commissionPayment.deleteMany({ where: { userId: { in: ids } } });
       await prisma.report.deleteMany({ where: { OR: [{ reporterId: { in: ids } }, { reportedUserId: { in: ids } }] } });
       await prisma.passwordReset.deleteMany({ where: { userId: { in: ids } } });
       await prisma.listing.deleteMany({ where: { ownerId: { in: ids } } });

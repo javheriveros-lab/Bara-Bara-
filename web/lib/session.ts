@@ -1,5 +1,6 @@
 import type { SelfUser } from '@bara/shared';
 import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { apiFetch } from './api';
 import { isTokenExpired, SESSION_COOKIE, tokenExpiry } from './session-token';
@@ -25,13 +26,32 @@ export async function getSessionToken(): Promise<string | undefined> {
   return token && !isTokenExpired(token) ? token : undefined;
 }
 
-/** Vecino con sesión, validado por el backend. Memoizado por request. */
-export const getCurrentUser = cache(async (): Promise<SelfUser | null> => {
+/** Consulta de la sesión al backend, una vez por request. null = no hay token. */
+const loadSelf = cache(async () => {
   const token = await getSessionToken();
   if (!token) return null;
-  const res = await apiFetch<SelfUser | null>('/users/me', { token });
-  return res.ok ? res.data : null;
+  return apiFetch<SelfUser | null>('/users/me', { token });
 });
+
+/** Vecino con sesión, validado por el backend. null si no hay sesión o la API no responde (p. ej. el header). */
+export const getCurrentUser = cache(async (): Promise<SelfUser | null> => {
+  const res = await loadSelf();
+  return res?.ok ? res.data : null;
+});
+
+/**
+ * Para páginas que exigen sesión. Sin sesión, o con una sesión que el backend rechaza (vencida,
+ * cuenta suspendida), lleva a "Entrar". Si la API no responde lanza un error: la pantalla de
+ * "sin señal" reintenta, en vez de mandar a entrar a alguien que sí tiene sesión.
+ */
+export async function requireUser(next: string): Promise<SelfUser> {
+  const res = await loadSelf();
+  const login = `/entrar?next=${encodeURIComponent(next)}`;
+  if (!res) redirect(login);
+  if (res.ok && res.data) return res.data;
+  if (res.ok || res.status === 401 || res.status === 403) redirect(login);
+  throw new Error(`No pudimos verificar tu sesión (${res.status})`);
+}
 
 /**
  * IP del vecino según el proxy más cercano (última entrada de X-Forwarded-For).

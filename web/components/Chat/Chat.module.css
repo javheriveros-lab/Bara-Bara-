@@ -619,3 +619,80 @@
 .theirs {
   animation: bb-fade-up 240ms var(--ease-out) both;
 }
+
+/* ─────────── Pago del trato por SPEI ─────────── */
+
+.payLoading {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.payBox {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px solid var(--violet-border);
+  border-radius: var(--radius-sm);
+  background: var(--violet-soft);
+  font-size: 0.9rem;
+}
+
+.payTitle {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.payData {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.payData div {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.payData dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.payData dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.payClabe {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.payCopy {
+  padding: 4px 10px;
+  border: 1px solid var(--violet);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.payCopy:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.payNote {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}

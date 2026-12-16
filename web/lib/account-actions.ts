@@ -1,6 +1,6 @@
 'use server';
 
-import type { PaymentInstructions, UploadSignature } from '@bara/shared';
+import { isValidClabe, type PaymentInstructions, type UploadSignature } from '@bara/shared';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { apiFetch, errorMessage } from './api';
@@ -143,6 +143,35 @@ export async function updateProfileAction(_prev: FormState, form: FormData): Pro
   if (!res.ok) return toFormState(res, values);
   revalidatePath('/', 'layout');
   return { values, ok: 'Guardamos tus cambios.' };
+}
+
+/** Cuenta donde la persona recibe los pagos de sus tratos (solo transferencia SPEI). */
+export async function updatePayoutAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const token = await requireToken('/perfil/editar');
+  const values = {
+    payoutClabe: String(form.get('payoutClabe') ?? '').replace(/[\s-]/g, ''),
+    payoutBeneficiary: String(form.get('payoutBeneficiary') ?? '').trim(),
+  };
+  if (values.payoutClabe && !isValidClabe(values.payoutClabe)) {
+    return { values, fields: { payoutClabe: 'Esa CLABE no es válida. Son 18 dígitos: cópiala de la app de tu banco.' } };
+  }
+  if (Boolean(values.payoutClabe) !== Boolean(values.payoutBeneficiary)) {
+    return {
+      values,
+      fields: values.payoutClabe
+        ? { payoutBeneficiary: 'Escribe el nombre del titular, tal como aparece en tu banco' }
+        : { payoutClabe: 'Escribe tu CLABE' },
+    };
+  }
+  const res = await apiFetch('/users/me', {
+    method: 'PATCH',
+    body: { payoutClabe: values.payoutClabe || null, payoutBeneficiary: values.payoutBeneficiary || null },
+    token,
+    clientIp: await getClientIp(),
+  });
+  if (!res.ok) return toFormState(res, values);
+  revalidatePath('/', 'layout');
+  return { values, ok: values.payoutClabe ? 'Listo: ya puedes recibir pagos por transferencia.' : 'Quitamos tu cuenta.' };
 }
 
 export async function changePasswordAction(_prev: FormState, form: FormData): Promise<FormState> {

@@ -1,10 +1,9 @@
 import type { VerificationState } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { ShieldCheckIcon } from '@/components/icons';
 import { apiFetch } from '@/lib/api';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from '../perfil.module.css';
 import { VerificationForm } from './VerificationForm';
 
@@ -13,8 +12,7 @@ export const metadata: Metadata = { title: 'Verificar identidad · Bara Bara' };
 const dateFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' });
 
 export default async function VerificacionPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/perfil/verificacion');
+  await requireUser('/perfil/verificacion');
 
   const token = await getSessionToken();
   const [state, uploads] = await Promise.all([

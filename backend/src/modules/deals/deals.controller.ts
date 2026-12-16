@@ -31,6 +31,12 @@ export class DealsController {
     return this.deals.confirm(id, user.id);
   }
 
+  /** Cuenta SPEI del vendedor para pagar el trato (solo el comprador, con el trato confirmado). */
+  @Get('deals/:id/pay-to')
+  payTo(@CurrentUser() user: AuthUser, @Param('id', ParseObjectIdPipe) id: string) {
+    return this.deals.payTo(id, user.id);
+  }
+
   @Post('deals/:id/cancel')
   @HttpCode(HttpStatus.OK)
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseObjectIdPipe) id: string) {

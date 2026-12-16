@@ -439,3 +439,10 @@
   margin: 0;
   font-size: 0.85rem;
 }
+
+/* Texto que explica una sección antes de su formulario. */
+.intro {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  max-width: 60ch;
+}

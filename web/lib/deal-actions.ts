@@ -1,6 +1,6 @@
 'use server';
 
-import type { Deal } from '@bara/shared';
+import type { Deal, PayTo } from '@bara/shared';
 import { apiFetch, errorMessage } from './api';
 import { getClientIp, getSessionToken } from './session';
 
@@ -31,4 +31,12 @@ export async function confirmDealAction(dealId: string): Promise<DealActionResul
 export async function cancelDealAction(dealId: string): Promise<DealActionResult> {
   if (!isId(dealId)) return { ok: false, message: 'Trato inválido' };
   return dealCall(`/deals/${dealId}/cancel`);
+}
+
+/** Cuenta SPEI del vendedor para pagar un trato confirmado (solo el comprador). null si aún no la tiene. */
+export async function getPayToAction(dealId: string): Promise<PayTo | null> {
+  const token = await getSessionToken();
+  if (!token || !isId(dealId)) return null;
+  const res = await apiFetch<{ payTo: PayTo | null }>(`/deals/${dealId}/pay-to`, { token });
+  return res.ok ? res.data.payTo : null;
 }

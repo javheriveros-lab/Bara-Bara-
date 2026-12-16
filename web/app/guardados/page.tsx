@@ -1,7 +1,6 @@
 import type { ListingItem, ServiceItem } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { CartIcon } from '@/components/icons';
 import { ListingCard, type ListingCardProps } from '@/components/ListingCard';
 import { SignalLost } from '@/components/Punk/SignalLost';
@@ -9,7 +8,7 @@ import store from '@/components/Store/Store.module.css';
 import { apiFetch } from '@/lib/api';
 import { listingToCard, serviceToCard } from '@/lib/cards';
 import { removeSavedFormAction, type SavedKind } from '@/lib/saved-actions';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from './guardados.module.css';
 
 export const metadata: Metadata = { title: 'Guardados · Bara Bara', robots: { index: false } };
@@ -19,8 +18,7 @@ type SavedCard = { kind: SavedKind; id: string; card: ListingCardProps };
 
 /** "Guardados": el carrito de Bara Bara. Desde aquí se abre cada publicación para negociar en el chat. */
 export default async function GuardadosPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/guardados');
+  await requireUser('/guardados');
   const res = await apiFetch<SavedEntry[]>('/saved', { token: await getSessionToken() });
 
   const items: SavedCard[] = res.ok

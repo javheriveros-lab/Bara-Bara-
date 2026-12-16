@@ -1,12 +1,11 @@
 import type { CommissionSummary, VerificationStatus } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { ReliableIcon, ShieldCheckIcon } from '@/components/icons';
 import { apiFetch } from '@/lib/api';
 import { logoutAction } from '@/lib/auth-actions';
 import { formatMoney } from '@/lib/format';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from './perfil.module.css';
 
 export const metadata: Metadata = { title: 'Mi perfil · Bara Bara' };
@@ -28,8 +27,7 @@ const VERIFICATION_COPY: Record<VerificationStatus, { label: string; detail: str
 
 export default async function PerfilPage() {
   // El middleware solo mira la cookie; aquí el backend confirma que el token es válido.
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/perfil');
+  const user = await requireUser('/perfil');
 
   const verification = VERIFICATION_COPY[user.verificationStatus];
   const verified = user.verificationStatus === 'VERIFIED';

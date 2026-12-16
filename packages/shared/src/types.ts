@@ -56,6 +56,15 @@ export interface SelfUser extends PublicUser {
   addressProofVerified: boolean;
   verifiedAt: string | null;
   createdAt: string;
+  /** Cuenta para recibir pagos por SPEI (solo la ve su dueño y quien paga un trato confirmado). */
+  payoutClabe?: string | null;
+  payoutBeneficiary?: string | null;
+}
+
+/** `GET /deals/:id/pay-to`: a dónde transferir el pago de un trato. */
+export interface PayTo {
+  clabe: string;
+  beneficiary: string;
 }
 
 export const isVerified = (u: Pick<PublicUser, 'verificationStatus'>) => u.verificationStatus === 'VERIFIED';

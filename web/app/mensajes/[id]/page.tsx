@@ -9,7 +9,7 @@ import {
 } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import styles from '@/components/Chat/Chat.module.css';
 import { ChatRoom } from '@/components/Chat/ChatRoom';
 import type { DealContext } from '@/components/Chat/DealPanel';
@@ -17,18 +17,16 @@ import { ConversationList } from '@/components/Chat/ConversationList';
 import { ReliableIcon, ShieldCheckIcon } from '@/components/icons';
 import { apiFetch } from '@/lib/api';
 import { conversationItem, isItemOwner, otherParticipant } from '@/lib/chat';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
-import { PUBLIC_API_ORIGIN } from '@/lib/env';
+import { requireUser, getSessionToken } from '@/lib/session';
+import { publicApiOrigin } from '@/lib/env';
 
 export const metadata: Metadata = { title: 'Mensajes · Bara Bara' };
 
 const PAGE_SIZE = 50;
-const API_ORIGIN = PUBLIC_API_ORIGIN;
 
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await getCurrentUser();
-  if (!user) redirect(`/entrar?next=${encodeURIComponent(`/mensajes/${id}`)}`);
+  const user = await requireUser(`/mensajes/${id}`);
   if (!/^[a-f0-9]{24}$/i.test(id)) notFound();
 
   const token = await getSessionToken();
@@ -103,7 +101,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           initialMessages={[...messages.data].reverse()}
           hasMore={messages.data.length === PAGE_SIZE}
           suggestion={suggestion}
-          apiOrigin={API_ORIGIN}
+          apiOrigin={publicApiOrigin()}
           dealContext={dealContext}
           initialDeal={deal.ok ? deal.data.deal : null}
         />

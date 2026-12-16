@@ -79,6 +79,16 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     this.timer = setInterval(() => void this.sweep(), SWEEP_INTERVAL_MS);
     this.timer.unref();
     setTimeout(() => void this.sweep(), 10_000).unref();
+
+    // Sin esto, una CLABE mal puesta solo se nota cuando alguien intenta pagar. Nunca se escribe el valor.
+    const clabe = this.config.get<string>('PAYMENT_CLABE')?.replace(/\s/g, '');
+    if (clabe && !/^\d{18}$/.test(clabe)) {
+      this.logger.warn(
+        `PAYMENT_CLABE debe tener 18 dígitos (es la CLABE, no el número de tarjeta); tiene ${clabe.length}. "Pagar por SPEI" queda desactivado.`,
+      );
+    } else if (!clabe || !this.config.get<string>('PAYMENT_BENEFICIARY')?.trim()) {
+      this.logger.warn('Faltan PAYMENT_CLABE o PAYMENT_BENEFICIARY: "Pagar por SPEI" queda desactivado.');
+    }
   }
 
   onModuleDestroy() {
@@ -144,6 +154,23 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       throw new ForbiddenException(
         'Tienes comisiones vencidas. Págalas en tu perfil para volver a publicar y que tus publicaciones se vean.',
       );
+    }
+  }
+
+  /**
+   * Bara Bara solo acepta pagos digitales: quien vende, renta o presta un servicio necesita una CLABE
+   * para que el comprador le transfiera. El trueque no lleva dinero y no la pide.
+   */
+  async assertPayoutReady(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { payoutClabe: true, payoutBeneficiary: true },
+    });
+    if (!user?.payoutClabe || !user.payoutBeneficiary) {
+      throw new BadRequestException({
+        message: 'Agrega tu CLABE en "Editar perfil" para recibir pagos por transferencia. En Bara Bara no se acepta efectivo.',
+        code: 'PAYOUT_REQUIRED',
+      });
     }
   }
 

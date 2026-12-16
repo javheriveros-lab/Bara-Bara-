@@ -1,7 +1,7 @@
 // Cliente de la API para el servidor de Next (Server Components y Server Actions).
 // El token viaja desde la cookie httpOnly; el navegador nunca lo ve.
 import type { ApiErrorBody } from '@bara/shared';
-import { API_URL } from './env';
+import { apiUrl } from './env';
 
 export type ApiResult<T> =
   | { ok: true; status: number; data: T }
@@ -17,10 +17,12 @@ interface ApiFetchOptions {
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<ApiResult<T>> {
   const { method = 'GET', body, token, clientIp } = options;
+  // Fuera del try: si falta API_URL debe verse como error de configuración, no como "sin conexión".
+  const base = apiUrl();
 
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(`${base}${path}`, {
       method,
       headers: {
         Accept: 'application/json',

@@ -1,10 +1,10 @@
 import type { ListingItem, ServiceItem } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { PublishForm } from '@/components/PublishForm/PublishForm';
 import { apiFetch } from '@/lib/api';
-import { getCurrentUser } from '@/lib/session';
+import { requireUser } from '@/lib/session';
 import styles from '../../publicar.module.css';
 
 export const metadata: Metadata = { title: 'Editar publicación · Bara Bara', robots: { index: false } };
@@ -21,8 +21,7 @@ export default async function EditarPage({
   const [{ id }, { tipo }] = await Promise.all([params, searchParams]);
   const isService = tipo === 's';
   const self = `/publicar/editar/${id}${isService ? '?tipo=s' : ''}`;
-  const user = await getCurrentUser();
-  if (!user) redirect(`/entrar?next=${encodeURIComponent(self)}`);
+  const user = await requireUser(self);
   if (!/^[a-f0-9]{24}$/i.test(id)) notFound();
 
   const [item, uploads] = await Promise.all([

@@ -59,13 +59,18 @@ export default function TerminosPage() {
           Las comisiones se pagan por transferencia SPEI con la referencia que te damos en “Mis comisiones”. Si una comisión
           vence sin pagarse, tus publicaciones se pausan hasta que quede pagada.
         </li>
-        <li>El pago entre las partes (precio del objeto, renta o servicio) se hace directamente entre ellas; Bara Bara no lo recibe ni lo retiene.</li>
+        <li>
+          <strong>Solo pagos digitales.</strong> El pago entre las partes (precio del objeto, renta, fianza o servicio) se
+          hace únicamente por transferencia SPEI, directo a la CLABE de quien publica, que aparece al confirmar el trato.
+          No se acepta efectivo. Bara Bara no recibe ni retiene ese dinero.
+        </li>
+        <li>Para publicar una venta, renta o servicio necesitas registrar tu CLABE en tu perfil. El intercambio no la pide.</li>
       </ul>
 
       <h2>5. Cómo tratar con otras personas</h2>
       <ul>
         <li>Usa el chat de Bara Bara para acordar; tu correo y teléfono nunca se comparten automáticamente.</li>
-        <li>Revisa el objeto antes de pagar y reúnete en lugares públicos.</li>
+        <li>Revisa el objeto antes de transferir y, si se reúnen para la entrega, háganlo en lugares públicos.</li>
         <li>No pagues por adelantado a alguien que no conoces ni compartas contraseñas o códigos.</li>
         <li>Si algo te parece sospechoso, usa el botón “Reportar publicación”.</li>
       </ul>

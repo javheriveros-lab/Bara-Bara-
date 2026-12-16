@@ -21,6 +21,7 @@ export class ServicesService {
 
   async create(providerId: string, dto: CreateServiceDto) {
     await this.billing.assertCanPublish(providerId);
+    await this.billing.assertPayoutReady(providerId);
     this.uploads.assertOwnImages(dto.images, providerId);
     return this.prisma.service.create({
       data: { ...dto, images: dto.images ?? [], providerId },

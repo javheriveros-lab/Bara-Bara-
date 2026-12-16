@@ -15,6 +15,8 @@ const selfUserSelect = {
   addressProofVerified: true,
   verifiedAt: true,
   createdAt: true,
+  payoutClabe: true,
+  payoutBeneficiary: true,
 } satisfies Prisma.UserSelect;
 
 @Injectable()
@@ -44,8 +46,11 @@ export class UsersService {
     return user;
   }
 
-  /** Nombre y colonia. */
-  updateProfile(id: string, data: { displayName?: string; neighborhood?: string | null }) {
+  /** Nombre, colonia y cuenta para recibir pagos. */
+  updateProfile(
+    id: string,
+    data: { displayName?: string; neighborhood?: string | null; payoutClabe?: string | null; payoutBeneficiary?: string | null },
+  ) {
     return this.prisma.user.update({ where: { id }, data, select: selfUserSelect });
   }
 

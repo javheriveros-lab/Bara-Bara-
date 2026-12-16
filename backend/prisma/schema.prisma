@@ -163,6 +163,11 @@ model User {
   /// Consentimiento expreso para tratar datos de identificación (INE y comprobante de domicilio).
   kycConsentAt     DateTime?
 
+  /// Cuenta donde recibe los pagos de sus tratos (solo transferencia SPEI; no se acepta efectivo).
+  /// Solo la ve la otra parte de un trato confirmado. Obligatoria para publicar venta, renta o servicio.
+  payoutClabe       String?
+  payoutBeneficiary String?
+
   /// Cuenta bloqueada por moderación: no puede entrar y sus publicaciones se ocultan.
   suspendedAt      DateTime?
   suspendedReason  String?

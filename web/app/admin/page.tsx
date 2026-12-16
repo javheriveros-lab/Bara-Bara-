@@ -1,10 +1,10 @@
 import { CARD_KIND_LABEL, type CardKind, type VerificationDocType } from '@bara/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
-import { getCurrentUser, getSessionToken } from '@/lib/session';
+import { requireUser, getSessionToken } from '@/lib/session';
 import styles from './admin.module.css';
 import { ReportReview } from './ReportReview';
 import { ReviewForm } from './ReviewForm';
@@ -60,8 +60,7 @@ const fmt = (iso: string | null) => (iso ? dateFmt.format(new Date(iso)) : '-');
 
 /** Solo ADMIN (el backend lo vuelve a comprobar en cada llamada). Para los demás, no existe. */
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const user = await getCurrentUser();
-  if (!user) redirect('/entrar?next=/admin');
+  const user = await requireUser('/admin');
   if (user.role !== 'ADMIN') notFound();
 
   const requested = (await searchParams).tab;
