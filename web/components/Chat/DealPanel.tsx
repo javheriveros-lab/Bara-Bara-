@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { cancelDealAction, confirmDealAction, getPayToAction, proposeDealAction, type DealActionResult } from '@/lib/deal-actions';
 import { formatMoney } from '@/lib/format';
 import { SPRING_SNAP } from '@/components/Motion/MotionProvider';
+import { DeliveryBox, type LiveDelivery } from '@/components/Delivery/DeliveryBox';
 import styles from './Chat.module.css';
 
 export interface DealContext {
@@ -24,6 +25,8 @@ interface DealPanelProps extends DealContext {
   otherName: string;
   deal: Deal | null;
   onDeal: (deal: Deal) => void;
+  /** Entrega del trato recibida en vivo por el socket del chat. */
+  delivery?: LiveDelivery | null;
 }
 
 const dueFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
@@ -59,7 +62,7 @@ function Sheet({ children, ...rest }: React.ComponentProps<typeof m.section>) {
 }
 
 /** Estado del panel y la hoja que toca mostrar (null si no hay nada que hacer). */
-function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, deposit, deal, onDeal }: DealPanelProps) {
+function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, deposit, deal, onDeal, delivery }: DealPanelProps) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(suggestedAmount ? String(suggestedAmount) : '');
   const [error, setError] = useState<string>();
@@ -205,6 +208,7 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
           )}
         </p>
         {role === 'buyer' && !barter && <PayBox dealId={deal.id} amount={deal.amount} deposit={deal.rentalDeposit} otherName={otherName} />}
+        <DeliveryBox dealId={deal.id} live={delivery ?? null} />
         {role === 'seller' && repeatable && (
           <div className={styles.dealActions}>
             <button type="button" className={styles.dealGhost} onClick={() => setOpen(true)}>

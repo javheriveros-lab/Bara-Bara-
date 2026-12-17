@@ -28,6 +28,10 @@ async function clean() {
     const convs = await prisma.conversationParticipant.findMany({ where: { userId: { in: ids } }, select: { conversationId: true } });
     const convIds = [...new Set(convs.map((c) => c.conversationId))];
     await prisma.message.deleteMany({ where: { conversationId: { in: convIds } } });
+    await prisma.delivery.deleteMany({
+      where: { OR: [{ sellerId: { in: ids } }, { buyerId: { in: ids } }, { courierId: { in: ids } }, { conversationId: { in: convIds } }] },
+    });
+    await prisma.courierProfile.deleteMany({ where: { userId: { in: ids } } });
     await prisma.deal.deleteMany({ where: { OR: [{ sellerId: { in: ids } }, { buyerId: { in: ids } }] } });
     await prisma.conversationParticipant.deleteMany({ where: { conversationId: { in: convIds } } });
     await prisma.conversation.deleteMany({ where: { id: { in: convIds } } });

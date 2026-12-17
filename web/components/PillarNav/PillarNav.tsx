@@ -11,14 +11,14 @@ export function PillarNav() {
   const pathname = usePathname();
   const params = useSearchParams();
   const active = pathname === '/buscar' ? feedFilterFromSlug(params.get('tipo'))?.slug : undefined;
-  return <PillarLinks active={active} />;
+  return <PillarLinks active={active} mapActive={pathname === '/mapa'} />;
 }
 
 /**
  * Enlaces normales (funcionan sin JS). Con JS, una línea de degradado se desliza hasta la
  * sección activa y la pestaña que está cargando parpadea. Tocar la activa vuelve a mostrar todo.
  */
-export function PillarLinks({ active }: { active?: FeedSlug }) {
+export function PillarLinks({ active, mapActive = false }: { active?: FeedSlug; mapActive?: boolean }) {
   const navRef = useRef<HTMLElement>(null);
   const [mark, setMark] = useState<{ x: number; w: number } | null>(null);
 
@@ -33,7 +33,7 @@ export function PillarLinks({ active }: { active?: FeedSlug }) {
     const ro = new ResizeObserver(measure);
     ro.observe(nav);
     return () => ro.disconnect();
-  }, [active]);
+  }, [active, mapActive]);
 
   return (
     <nav ref={navRef} className={styles.nav} aria-label="Secciones">
@@ -58,6 +58,11 @@ export function PillarLinks({ active }: { active?: FeedSlug }) {
           </Link>
         );
       })}
+      {/* Mapa 3D de la colonia: ventas, rentas, intercambios, chambas y repartidores. */}
+      <Link href="/mapa" className={styles.link} aria-current={mapActive ? 'page' : undefined}>
+        <span className={styles.label}>Mapa</span>
+        <Pending />
+      </Link>
     </nav>
   );
 }

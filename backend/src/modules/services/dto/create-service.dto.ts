@@ -16,6 +16,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { NoProhibitedContent } from '../../../common/moderation/no-prohibited-content.decorator';
+import { ApproxCoordinate } from '../../../common/validation/approx-point';
 import { OnlyFieldsFor } from '../../../common/validation/discriminated-fields';
 import { trim } from '../../../common/validation/transforms';
 import { IsWeeklyAvailability, type WeeklyAvailability } from './is-weekly-availability';
@@ -52,6 +53,13 @@ export class CreateServiceDto {
   @IsString()
   @Length(2, 80)
   neighborhood: string;
+
+  /** Zona aproximada en el mapa (opcional). Se guarda encajada a ~330 m; nunca el domicilio. */
+  @ApproxCoordinate('lat')
+  approxLat?: number;
+
+  @ApproxCoordinate('lng')
+  approxLng?: number;
 
   @IsEnum(PricingModel, { message: 'pricingModel debe ser FIXED, HOURLY o QUOTE' })
   @OnlyFieldsFor(PRICING_MODEL_FIELDS)

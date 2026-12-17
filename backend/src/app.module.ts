@@ -17,6 +17,8 @@ import { SavedModule } from './modules/saved/saved.module';
 import { SearchModule } from './modules/search/search.module';
 import { MailModule } from './modules/mail/mail.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { MapModule } from './modules/map/map.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -37,6 +39,8 @@ import { HealthController } from './health.controller';
     SavedModule,
     SearchModule,
     ReportsModule,
+    MapModule,
+    DeliveryModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

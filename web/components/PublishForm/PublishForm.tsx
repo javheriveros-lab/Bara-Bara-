@@ -19,6 +19,7 @@ import type { FormState } from '@/lib/form-state';
 import { formatMoney } from '@/lib/format';
 import { moderationState } from '@/lib/moderation';
 import { createListingAction, createServiceAction, updateListingAction, updateServiceAction } from '@/lib/publish-actions';
+import { PointPicker } from '@/components/Map/PointPicker';
 import { ImagePicker } from './ImagePicker';
 import styles from './PublishForm.module.css';
 
@@ -70,6 +71,10 @@ export function PublishForm({ kind, defaultNeighborhood, uploadsEnabled, editId,
   const [pricing, setPricing] = useState<PricingModel>(defaultPricing);
   useEffect(() => setPricing(defaultPricing), [defaultPricing]);
   // Monto que escribe el vecino, para mostrar en vivo cuánto recibe y cuánto es la comisión.
+  // Zona aproximada en el mapa (opcional): se guarda encajada a ~330 m, nunca el domicilio.
+  const initialZone = v.approxLat && v.approxLng ? { lat: Number(v.approxLat), lng: Number(v.approxLng) } : null;
+  const [zone, setZone] = useState(initialZone);
+
   const initialAmount = v.price ?? v.rentalRate ?? v.basePrice ?? '';
   const [amount, setAmount] = useState(initialAmount);
   useEffect(() => setAmount(initialAmount), [initialAmount]);
@@ -248,6 +253,16 @@ export function PublishForm({ kind, defaultNeighborhood, uploadsEnabled, editId,
           defaultValue={v.neighborhood ?? defaultNeighborhood}
           error={err.neighborhood}
           maxLength={80}
+        />
+
+        <PointPicker
+          mode="zone"
+          label="Zona en el mapa (opcional)"
+          hint="Aparecerás en el mapa de la colonia como una figura 3D. Elige un punto cerca de tu zona: se muestra un cuadro de unos 300 m, nunca tu dirección."
+          value={zone}
+          onChange={setZone}
+          names={{ lat: 'approxLat', lng: 'approxLng' }}
+          error={err.approxLat ?? err.approxLng}
         />
       </div>
 

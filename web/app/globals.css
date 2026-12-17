@@ -207,3 +207,16 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* Créditos de MapLibre (mapa y rastreo): oscuros también cuando están desplegados. */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
+  background: rgba(11, 6, 24, 0.78);
+  color: rgba(255, 255, 255, 0.62);
+}
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: rgba(255, 255, 255, 0.78);
+}
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  background-color: rgba(255, 255, 255, 0.85);
+}

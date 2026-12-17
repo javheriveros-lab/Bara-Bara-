@@ -24,6 +24,8 @@ const messageSelect = {
 /** Aviso del sistema ligado a un trato (se muestra como tarjeta, no como burbuja). */
 export interface DealNotice {
   dealId: string;
+  /** DELIVERY: aviso de la entrega (lo dispara también el repartidor, que no es parte del chat). */
+  kind?: 'DEAL' | 'DELIVERY';
 }
 
 @Injectable()
@@ -139,7 +141,7 @@ export class ChatService {
         senderId,
         body,
         createdAt: now,
-        ...(notice && { kind: 'DEAL', dealId: notice.dealId }),
+        ...(notice && { kind: notice.kind ?? 'DEAL', dealId: notice.dealId }),
       },
       select: messageSelect,
     });

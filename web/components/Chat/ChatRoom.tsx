@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { io, type Socket } from 'socket.io-client';
 import { getSocketTokenAction, loadNewerMessagesAction, loadOlderMessagesAction } from '@/lib/chat-actions';
 import styles from './Chat.module.css';
+import type { LiveDelivery } from '@/components/Delivery/DeliveryBox';
 import { DealPanel, type DealContext } from './DealPanel';
 
 const PAGE_SIZE = 50;
@@ -64,6 +65,9 @@ export function ChatRoom({
       return next.proposedAt >= cur.proposedAt ? next : cur;
     });
   }, []);
+
+  // Entrega del trato, en vivo (delivery:update). La carga inicial la hace el panel.
+  const [delivery, setDelivery] = useState<LiveDelivery | null>(null);
 
   const socketRef = useRef<Socket | null>(null);
   const messagesRef = useRef(messages);
@@ -155,6 +159,10 @@ export function ChatRoom({
       if (e.conversationId === conversationId) applyDeal(e.deal);
     });
 
+    socket.on('delivery:update', (e: { delivery: LiveDelivery }) => {
+      if (e.delivery.conversationId === conversationId) setDelivery(e.delivery);
+    });
+
     return () => {
       clearTimeout(retry);
       clearTimeout(refreshTimer);
@@ -241,7 +249,7 @@ export function ChatRoom({
       </p>
 
       {dealContext && (
-        <DealPanel {...dealContext} conversationId={conversationId} otherName={otherName} deal={deal} onDeal={applyDeal} />
+        <DealPanel {...dealContext} conversationId={conversationId} otherName={otherName} deal={deal} onDeal={applyDeal} delivery={delivery} />
       )}
 
       <div ref={listRef} className={styles.messages} onScroll={onScroll} aria-live="polite" aria-label={`Conversación con ${otherName}`}>
@@ -266,9 +274,10 @@ export function ChatRoom({
                   {dayLabel(m.createdAt)}
                 </p>
               )}
-              {m.kind === 'DEAL' ? (
+              {m.kind === 'DEAL' || m.kind === 'DELIVERY' ? (
                 <p className={styles.notice}>
-                  <strong>{mine ? 'Tú' : otherName}:</strong> {m.body}
+                  {/* Los avisos de entrega ya dicen quién actuó (puede ser el repartidor, que no está en el chat). */}
+                  <strong>{m.kind === 'DELIVERY' ? 'Entrega' : mine ? 'Tú' : otherName}:</strong> {m.body}
                   <span className={styles.meta} suppressHydrationWarning>
                     {' '}
                     · {timeLabel(m.createdAt)}

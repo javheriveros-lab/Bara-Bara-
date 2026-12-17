@@ -1,0 +1,544 @@
+/* Mapa de la colonia: fondo obsidiana, tarjetas de vidrio sutil y brillo violeta. */
+
+.explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filter {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--chip) 70%, transparent);
+  background: color-mix(in srgb, var(--chip) 16%, transparent);
+  color: #fff;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--chip);
+  box-shadow: 0 0 10px var(--chip);
+}
+
+.filter[aria-pressed='false'] .swatch {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tool {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(187, 134, 252, 0.4);
+  border-radius: 10px;
+  background: rgba(18, 18, 24, 0.7);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter:hover,
+  .tool:hover:not(:disabled) {
+    border-color: var(--glass-border-hover);
+  }
+}
+
+.stage {
+  position: relative;
+  height: clamp(460px, calc(100dvh - var(--header-h, 160px) - 140px), 860px);
+  border: 1px solid rgba(187, 134, 252, 0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0618;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 24px 60px -30px rgba(124, 77, 255, 0.55);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  /* maplibre-gl.css pone .maplibregl-map en position: relative: sin alto explícito, el mapa mediría 0. */
+  width: 100%;
+  height: 100%;
+}
+
+.status {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(187, 134, 252, 0.25);
+  border-radius: 10px;
+  background: rgba(11, 6, 24, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.status[data-state='offline'] {
+  border-color: rgba(255, 23, 68, 0.55);
+}
+
+.legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  max-width: min(340px, calc(100% - 24px));
+  padding: 8px 12px;
+  border: 1px solid rgba(187, 134, 252, 0.25);
+  border-radius: 10px;
+  background: rgba(11, 6, 24, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.legend summary {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legend ul {
+  margin: 8px 0 6px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendSwatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* Tarjeta de la figura elegida: a la derecha en escritorio, hoja inferior en celular. */
+.card {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  width: min(360px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(187, 134, 252, 0.4);
+  border-radius: 12px;
+  background: rgba(18, 18, 24, 0.9);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 0 24px -6px rgba(187, 134, 252, 0.45), 0 24px 48px -20px rgba(0, 0, 0, 0.8);
+  animation: cardIn 220ms var(--ease-out);
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.cardHead {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-right: 36px;
+}
+
+.cardHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.card > .tag {
+  align-self: flex-start;
+}
+
+.tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #120a3a;
+  background: #c9b8ff;
+}
+
+.tag[data-kind='SALE'] {
+  background: #fcd34d;
+}
+.tag[data-kind='BARTER'] {
+  background: #5eead4;
+}
+.tag[data-kind='SERVICE'] {
+  background: #f9a8d4;
+}
+.tag[data-kind='COURIER'] {
+  background: #ff1744;
+  color: #fff;
+}
+
+.price {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.cross {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.cross div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  background: rgba(94, 234, 212, 0.08);
+}
+
+.cross div + div {
+  border-color: rgba(187, 134, 252, 0.5);
+  background: rgba(187, 134, 252, 0.1);
+}
+
+.cross dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cross dd {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.primary {
+  border: 0;
+  background: var(--cta);
+  color: #fff;
+  box-shadow: var(--cta-shadow);
+}
+
+.secondary {
+  border: 1px solid rgba(187, 134, 252, 0.45);
+  background: rgba(187, 134, 252, 0.08);
+  color: #fff;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) {
+    background: var(--cta-hover);
+  }
+  .secondary:hover:not(:disabled) {
+    border-color: #bb86fc;
+    box-shadow: 0 0 16px -6px #bb86fc;
+  }
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.fallbackTitle {
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.list {
+  padding: 16px;
+  border: 1px solid rgba(187, 134, 252, 0.25);
+  border-radius: 12px;
+  background: rgba(18, 18, 24, 0.85);
+}
+
+.listTitle {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.listItem {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.listItem .muted {
+  grid-column: 2;
+}
+
+.listName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .listItem:hover {
+    border-color: var(--glass-border-hover);
+  }
+}
+
+@media (max-width: 860px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tools > * {
+    flex: 1;
+  }
+  .stage {
+    height: clamp(420px, calc(100dvh - 300px), 760px);
+    margin: 0 -16px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .card {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 70%;
+    overflow-y: auto;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  /* Deja libre la franja de créditos del mapa (abajo). */
+  .legend {
+    bottom: 36px;
+  }
+}
+
+/* Controles de MapLibre con la estética del sitio. */
+.stage :global(.maplibregl-ctrl-group) {
+  background: rgba(18, 18, 24, 0.9);
+  border: 1px solid rgba(187, 134, 252, 0.3);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.stage :global(.maplibregl-ctrl-group button) {
+  width: 40px;
+  height: 40px;
+}
+
+.stage :global(.maplibregl-ctrl-group button + button) {
+  border-top-color: rgba(187, 134, 252, 0.2);
+}
+
+.stage :global(.maplibregl-ctrl-icon) {
+  filter: invert(1) brightness(1.4);
+}
+
+.stage :global(.maplibregl-ctrl-attrib) {
+  background: rgba(11, 6, 24, 0.7);
+  color: var(--text-faint);
+}
+
+.stage :global(.maplibregl-ctrl-attrib a) {
+  color: var(--text-muted);
+}
+
+.stage :global(.maplibregl-ctrl-bottom-right) {
+  bottom: 4px;
+}

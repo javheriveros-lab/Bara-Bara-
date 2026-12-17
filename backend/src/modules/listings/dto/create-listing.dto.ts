@@ -17,6 +17,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { NoProhibitedContent } from '../../../common/moderation/no-prohibited-content.decorator';
+import { ApproxCoordinate } from '../../../common/validation/approx-point';
 import { OnlyFieldsFor } from '../../../common/validation/discriminated-fields';
 import { trim, trimEach } from '../../../common/validation/transforms';
 
@@ -73,6 +74,13 @@ export class CreateListingDto {
   @IsString()
   @Length(2, 80)
   neighborhood: string;
+
+  /** Zona aproximada en el mapa (opcional). Se guarda encajada a ~330 m; nunca el domicilio. */
+  @ApproxCoordinate('lat')
+  approxLat?: number;
+
+  @ApproxCoordinate('lng')
+  approxLng?: number;
 
   // ── Venta ──
 

@@ -13,6 +13,7 @@
     "@bara/shared": "workspace:*",
     "@sentry/nextjs": "^11.12.0",
     "framer-motion": "^14.0.0",
+    "maplibre-gl": "^5",
     "next": "^15.1.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",

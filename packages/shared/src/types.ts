@@ -92,6 +92,9 @@ interface ItemBase {
   title: string;
   description: string;
   neighborhood: string;
+  /** Zona aproximada (~330 m, nunca el domicilio). null en publicaciones anteriores al mapa. */
+  approxLat?: number | null;
+  approxLng?: number | null;
   images: string[];
   createdAt: string;
   updatedAt: string;
@@ -191,8 +194,8 @@ export interface ChatMessage {
   senderId: string;
   body: string;
   createdAt: string;
-  /** 'DEAL': aviso del sistema sobre el trato (se muestra como tarjeta). null = texto. */
-  kind: 'TEXT' | 'DEAL' | null;
+  /** 'DEAL' / 'DELIVERY': aviso del sistema sobre el trato o la entrega. null = texto. */
+  kind: 'TEXT' | 'DEAL' | 'DELIVERY' | null;
   dealId: string | null;
 }
 

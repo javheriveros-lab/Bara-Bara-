@@ -29,6 +29,17 @@ export async function updateServiceAction(_prev: FormState, form: FormData): Pro
   return id ? saveService(form, id) : { message: 'Servicio inválido.' };
 }
 
+/**
+ * Zona aproximada elegida en el mapa (opcional). El backend la vuelve a validar y la encaja a ~330 m;
+ * si falta alguna de las dos coordenadas, no se envía nada y la publicación conserva la que tenía.
+ */
+function approxPoint(form: FormData): { approxLat?: number; approxLng?: number } {
+  const lat = Number(form.get('approxLat'));
+  const lng = Number(form.get('approxLng'));
+  const given = String(form.get('approxLat') ?? '').trim() !== '' && String(form.get('approxLng') ?? '').trim() !== '';
+  return given && Number.isFinite(lat) && Number.isFinite(lng) ? { approxLat: lat, approxLng: lng } : {};
+}
+
 /** Crea (sin id) o edita (con id) una publicación de venta, renta o intercambio. */
 async function saveListing(form: FormData, id?: string): Promise<FormState> {
   const type = String(form.get('type')) as ListingType;
@@ -50,6 +61,7 @@ async function saveListing(form: FormData, id?: string): Promise<FormState> {
     category: values.category,
     neighborhood: values.neighborhood,
     ...(values.condition && { condition: values.condition }),
+    ...approxPoint(form),
     images: images(form),
   };
   // Solo se envían los campos del tipo elegido (el backend rechaza los ajenos).
@@ -93,6 +105,7 @@ async function saveService(form: FormData, id?: string): Promise<FormState> {
     pricingModel: values.pricingModel,
     ...(values.pricingModel !== 'QUOTE' && { basePrice: money(values.basePrice) }),
     ...(values.coverageRadiusKm && { coverageRadiusKm: Number(values.coverageRadiusKm) }),
+    ...approxPoint(form),
     images: images(form),
   };
 

@@ -121,6 +121,28 @@ enum CommissionPaymentStatus {
 enum MessageKind {
   TEXT
   DEAL
+  DELIVERY
+}
+
+enum CourierVehicle {
+  BIKE
+  MOTO
+  ON_FOOT
+  CAR
+}
+
+enum CourierStatus {
+  ONLINE
+  BUSY
+  OFFLINE
+}
+
+enum DeliveryStatus {
+  REQUESTED
+  ASSIGNED
+  EN_ROUTE
+  DELIVERED
+  CANCELLED
 }
 
 // ───────────────────────── Usuarios y verificación ─────────────────────────
@@ -189,6 +211,7 @@ model User {
   passwordResets        PasswordReset[]
   reportsMade           Report[]                  @relation("ReportReporter")
   reportsReceived       Report[]                  @relation("ReportTarget")
+  courierProfile        CourierProfile?
 
   @@index([neighborhood])
 }
@@ -227,6 +250,9 @@ model Listing {
   condition    ItemCondition @default(GOOD)
   images       String[]
   neighborhood String
+  /// Zona aproximada en el mapa: encajada en una cuadrícula de ~330 m (nunca el domicilio).
+  approxLat    Float?
+  approxLng    Float?
 
   // Venta
   price Float?
@@ -270,6 +296,9 @@ model Service {
   availability         Json?
   requiresVerification Boolean         @default(true)
   neighborhood         String
+  /// Zona aproximada en el mapa (cuadrícula de ~330 m).
+  approxLat            Float?
+  approxLng            Float?
   images               String[]
 
   createdAt DateTime @default(now())
@@ -494,4 +523,68 @@ model Report {
 
   @@index([status, createdAt])
   @@index([reporterId])
+}
+
+// ───────────────────────── Entregas locales ─────────────────────────
+
+/// Modo repartidor de un vecino. La zona es el centro que elige (encajado a ~330 m), no su casa.
+/// En el mapa público solo aparece en línea y en ese centro aproximado; nunca su posición en vivo.
+model CourierProfile {
+  id        String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String         @unique @db.ObjectId
+  vehicle   CourierVehicle
+  status    CourierStatus  @default(OFFLINE)
+  zoneLat   Float
+  zoneLng   Float
+  zoneLabel String?
+  radiusKm  Int            @default(3)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+type TrackPoint {
+  lat Float
+  lng Float
+  at  DateTime
+}
+
+/// Entrega de un trato confirmado. Tarifa acordada con el repartidor; Bara Bara no cobra comisión por ella.
+/// Recogida y entrega son puntos de encuentro (no domicilios) y solo los ven las partes y el repartidor asignado.
+/// El recorrido (track) solo existe mientras va en camino: se borra al entregar o cancelar.
+model Delivery {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  dealId         String         @db.ObjectId
+  conversationId String         @db.ObjectId
+  requesterId    String         @db.ObjectId
+  sellerId       String         @db.ObjectId
+  buyerId        String         @db.ObjectId
+  courierId      String?        @db.ObjectId
+  status         DeliveryStatus @default(REQUESTED)
+  fee            Float
+  pickupLat      Float
+  pickupLng      Float
+  pickupLabel    String
+  dropoffLat     Float
+  dropoffLng     Float
+  dropoffLabel   String
+  notes          String?
+  track          TrackPoint[]
+  lastLat        Float?
+  lastLng        Float?
+  lastAt         DateTime?
+  distanceKm     Float          @default(0)
+  requestedAt    DateTime       @default(now())
+  assignedAt     DateTime?
+  pickedUpAt     DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, requestedAt])
+  @@index([courierId, status])
+  @@index([dealId])
 }

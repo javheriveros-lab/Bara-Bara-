@@ -104,6 +104,9 @@ export default async function PerfilPage() {
           <Link href="/perfil/editar" className={styles.ctaGhost}>
             Editar perfil
           </Link>
+          <Link href="/repartidor" className={styles.ctaGhost}>
+            Modo repartidor y entregas
+          </Link>
         </nav>
 
         <div className={styles.private}>
