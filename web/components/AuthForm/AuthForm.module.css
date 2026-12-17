@@ -41,8 +41,10 @@
   font-weight: 600;
 }
 
-.forgot a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .forgot a:hover {
+    text-decoration: underline;
+  }
 }
 
 .alt {
@@ -57,6 +59,26 @@
   font-weight: 600;
 }
 
-.alt a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alt a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .forgot a,
+  .alt a {
+    position: relative;
+  }
+  .forgot a::after {
+    content: '';
+    position: absolute;
+    inset: -13px -4px;
+  }
+  .alt a::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
 }

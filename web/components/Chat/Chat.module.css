@@ -91,8 +91,10 @@
   transition: background 150ms ease;
 }
 
-.row:hover {
-  background: var(--surface-muted);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--surface-muted);
+  }
 }
 
 .row[aria-current='page'] {
@@ -232,8 +234,10 @@
   white-space: nowrap;
 }
 
-.roomItem:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .roomItem:hover {
+    text-decoration: underline;
+  }
 }
 
 .room {

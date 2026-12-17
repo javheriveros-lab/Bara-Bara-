@@ -83,7 +83,7 @@
   border-radius: var(--radius-pill);
   background: var(--violet-soft);
   color: #ede9fe;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.04em;
@@ -226,7 +226,7 @@
     font-size: 1.08rem;
   }
   .meta {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .place .hood {
     display: none;

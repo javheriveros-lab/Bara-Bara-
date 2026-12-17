@@ -98,8 +98,10 @@
   font-size: 0.9rem;
 }
 
-a.doc:hover {
-  border-color: var(--violet);
+@media (hover: hover) and (pointer: fine) {
+  a.doc:hover {
+    border-color: var(--violet);
+  }
 }
 
 .thumb {

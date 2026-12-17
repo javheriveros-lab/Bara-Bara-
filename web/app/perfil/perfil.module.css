@@ -377,8 +377,10 @@
   white-space: nowrap;
 }
 
-.ownerTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .ownerTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .statusOn {

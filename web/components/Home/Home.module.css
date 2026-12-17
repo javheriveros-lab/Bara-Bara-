@@ -260,9 +260,9 @@
 .kindTag {
   padding: 2px 7px;
   border-radius: 5px;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #120a3a;
   background: #c9b8ff;
@@ -442,7 +442,7 @@
   border-radius: 50%;
   background: #1a0b3d;
   box-shadow: 0 14px 30px -12px rgba(3, 2, 14, 0.9);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
@@ -610,9 +610,9 @@
   .badgeZero {
     top: 12px;
     right: 12px;
-    width: 80px;
-    height: 80px;
-    font-size: 0.54rem;
+    width: 88px;
+    height: 88px;
+    font-size: 0.62rem;
   }
   .badgeZero strong {
     font-size: 1.3rem;
@@ -1075,5 +1075,35 @@
   .heroTrack,
   .rowTrack {
     scroll-behavior: auto;
+  }
+}
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .dot,
+  .shortcutCta,
+  .boxLink,
+  .trustLink {
+    position: relative;
+  }
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: -18px -4px;
+  }
+  .shortcutCta::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
+  }
+  .boxLink::after {
+    content: '';
+    position: absolute;
+    inset: -11px -4px;
+  }
+  .trustLink::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
   }
 }

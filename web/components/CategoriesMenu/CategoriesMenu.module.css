@@ -89,3 +89,15 @@
     background: rgba(255, 255, 255, 0.08);
   }
 }
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .trigger {
+    position: relative;
+  }
+  .trigger::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+}

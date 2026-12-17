@@ -128,7 +128,7 @@
 }
 
 .locationLabel {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-faint);
 }
 
@@ -262,5 +262,35 @@
   .textLink,
   .iconLink {
     padding: 0 8px;
+  }
+}
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .logo,
+  .location,
+  .iconLink,
+  .cta {
+    position: relative;
+  }
+  .logo::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+  .location::after {
+    content: '';
+    position: absolute;
+    inset: -13px -4px;
+  }
+  .iconLink::after {
+    content: '';
+    position: absolute;
+    inset: -4px -3px;
+  }
+  .cta::after {
+    content: '';
+    position: absolute;
+    inset: -3px 0;
   }
 }

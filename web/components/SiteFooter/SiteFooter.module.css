@@ -72,3 +72,15 @@
   font-size: 0.8rem;
   color: var(--text-faint);
 }
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .col a {
+    position: relative;
+  }
+  .col a::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+}

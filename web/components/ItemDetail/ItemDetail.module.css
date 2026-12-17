@@ -131,7 +131,7 @@
 }
 
 .facts dt {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -229,8 +229,10 @@
   cursor: pointer;
 }
 
-.negotiate:hover {
-  filter: brightness(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .negotiate:hover {
+    filter: brightness(1.08);
+  }
 }
 
 .negotiateNote {
@@ -300,8 +302,10 @@
   cursor: pointer;
 }
 
-.reportToggle:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .reportToggle:hover {
+    color: var(--text);
+  }
 }
 
 .reportForm {
@@ -419,8 +423,10 @@
   transition: background-color 0.15s ease;
 }
 
-.payButton:hover {
-  background: var(--violet-soft);
+@media (hover: hover) and (pointer: fine) {
+  .payButton:hover {
+    background: var(--violet-soft);
+  }
 }
 
 .payButton:focus-visible {
@@ -454,4 +460,16 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--text);
+}
+
+/* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
+@media (pointer: coarse) {
+  .reportToggle {
+    position: relative;
+  }
+  .reportToggle::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
 }
