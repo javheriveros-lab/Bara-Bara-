@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FEED_FILTERS, feedFilterFromSlug, type FeedSlug } from '@/lib/kinds';
+import { PinIcon } from '../icons';
 import styles from './PillarNav.module.css';
 
 /** Los 4 pilares en la barra superior: abren `/buscar?tipo=`. La sección activa sale de la URL. */
@@ -59,7 +60,9 @@ export function PillarLinks({ active, mapActive = false }: { active?: FeedSlug; 
         );
       })}
       {/* Mapa 3D de la colonia: ventas, rentas, intercambios, chambas y repartidores. */}
-      <Link href="/mapa" className={styles.link} aria-current={mapActive ? 'page' : undefined}>
+      {/* En celular va primero (CSS order) para que se vea sin deslizar la barra. */}
+      <Link href="/mapa" className={`${styles.link} ${styles.mapLink}`} aria-current={mapActive ? 'page' : undefined}>
+        <PinIcon size={15} />
         <span className={styles.label}>Mapa</span>
         <Pending />
       </Link>

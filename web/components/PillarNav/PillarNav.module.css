@@ -100,6 +100,17 @@
     padding: 0 10px;
     font-size: 0.92rem;
   }
+
+  /* Mapa al frente: visible sin deslizar la barra. */
+  .mapLink {
+    order: -1;
+  }
+}
+
+/* Ícono de ubicación del enlace al mapa, en violeta neón. */
+.mapLink svg {
+  flex: none;
+  color: #bb86fc;
 }
 
 /* Pantallas táctiles: área de toque invisible de ~44 px sin mover nada en pantalla. */
