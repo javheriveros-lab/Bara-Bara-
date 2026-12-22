@@ -695,6 +695,11 @@
   outline-offset: 2px;
 }
 
+.depositNote {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
 .payNote {
   margin: 8px 0 0;
   font-size: 0.8rem;

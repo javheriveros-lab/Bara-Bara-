@@ -7,6 +7,7 @@ import { OwnerActions } from '@/app/perfil/publicaciones/OwnerActions';
 import { ReportButton } from './ReportButton';
 import { startConversationAction } from '@/lib/chat-actions';
 import { formatMoney } from '@/lib/format';
+import { DEPOSIT_NOTICE } from '@/lib/legal';
 import styles from './ItemDetail.module.css';
 
 export interface ItemDetailProps {
@@ -18,8 +19,10 @@ export interface ItemDetailProps {
   priceSuffix?: string;
   /** Monto sobre el que se calcula la comisión (precio o tarifa; null si es a cotizar o intercambio). */
   commissionBase?: number | null;
-  /** Datos clave: condición, depósito, cobertura… */
+  /** Datos clave: condición, fianza, cobertura… */
   facts: { label: string; value: string }[];
+  /** Renta con fianza: indica quién la recibe y quién la devuelve. */
+  hasDeposit?: boolean;
   /** Solo intercambio: lo que busca a cambio. */
   wants?: string[];
   description: string;
@@ -129,7 +132,7 @@ export function ItemDetail(props: ItemDetailProps) {
           <p className={styles.unavailable}>Esta publicación ya no está disponible.</p>
         )}
         {kind !== 'BARTER' && (props.negotiate.viewer === 'owner' || available) && (
-          <PaymentOptions kind={kind} {...props.negotiate} />
+          <PaymentOptions kind={kind} hasDeposit={props.hasDeposit} {...props.negotiate} />
         )}
         {props.negotiate.viewer !== 'owner' && (
           <SaveButton
@@ -221,7 +224,7 @@ function Negotiate({
  * Formas de pago. Bara Bara es solo digital: el comprador transfiere por SPEI directo a la cuenta
  * del vendedor, que ve en el chat al confirmar el trato. No se acepta efectivo.
  */
-function PaymentOptions({ kind, target, back, viewer }: NegotiateProps & { kind: CardKind }) {
+function PaymentOptions({ kind, hasDeposit, target, back, viewer }: NegotiateProps & { kind: CardKind; hasDeposit?: boolean }) {
   const when = kind === 'SERVICE' ? 'al confirmar el servicio' : 'al confirmar el trato';
   return (
     <section className={styles.payments} aria-labelledby="formas-de-pago">
@@ -258,6 +261,14 @@ function PaymentOptions({ kind, target, back, viewer }: NegotiateProps & { kind:
             Desde la app de tu banco, directo a la cuenta de quien publica. Verás su CLABE en el chat {when}.
           </p>
         </>
+      )}
+      {hasDeposit && (
+        <p className={styles.paymentsNote}>
+          {viewer === 'owner'
+            ? 'La fianza llega a tu cuenta y tú la devuelves cuando te regresen bien el objeto. Bara Bara no la guarda ni la garantiza.'
+            : DEPOSIT_NOTICE}{' '}
+          <Link href="/terminos#fianzas">Reglas de fianzas</Link>
+        </p>
       )}
       <p className={styles.noCash}>Solo pagos digitales · No se acepta efectivo</p>
     </section>

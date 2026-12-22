@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { Field, FormError, FormSuccess, SubmitButton } from '@/components/form/Field';
 import { changePasswordAction, updatePayoutAction, updateProfileAction } from '@/lib/account-actions';
@@ -64,6 +65,10 @@ export function PayoutForm({ clabe, beneficiary }: { clabe: string; beneficiary:
         hint="Tal como aparece en tu banco."
         maxLength={80}
       />
+      <p className={styles.note}>
+        Al guardar tu cuenta autorizas a Bara Bara a conservar estos datos y a mostrarlos a quien confirme un trato contigo,
+        como dice el <Link href="/privacidad">aviso de privacidad</Link>. Puedes borrarlos cuando quieras.
+      </p>
       <SubmitButton pending={pending} pendingLabel="Guardando…">
         Guardar cuenta
       </SubmitButton>

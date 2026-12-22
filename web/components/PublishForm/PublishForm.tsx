@@ -179,10 +179,10 @@ export function PublishForm({ kind, defaultNeighborhood, uploadsEnabled, editId,
             </div>
             <Field
               name="deposit"
-              label="Depósito (MXN)"
+              label="Fianza (MXN)"
               inputMode="decimal"
               placeholder="$0"
-              hint="Te protege si el objeto regresa dañado. Se devuelve al entregarlo bien. Pon 0 si no pides depósito."
+              hint="Te protege si el objeto regresa dañado. La recibes directo en tu cuenta y tú la devuelves cuando lo regresen bien; Bara Bara no la guarda ni la garantiza. Pon 0 si no pides fianza."
               defaultValue={v.deposit}
               error={err.deposit}
             />

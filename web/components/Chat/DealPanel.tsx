@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { cancelDealAction, confirmDealAction, getPayToAction, proposeDealAction, type DealActionResult } from '@/lib/deal-actions';
 import { formatMoney } from '@/lib/format';
+import { DEPOSIT_NOTICE } from '@/lib/legal';
 import { SPRING_SNAP } from '@/components/Motion/MotionProvider';
 import { DeliveryBox, type LiveDelivery } from '@/components/Delivery/DeliveryBox';
 import styles from './Chat.module.css';
@@ -101,8 +102,9 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
           <>
             <p className={styles.dealText}>
               <strong>{otherName}</strong> propone {what}
-              {deal.rentalDeposit ? ` + fianza de ${formatMoney(deal.rentalDeposit)} (se devuelve)` : ''}.
+              {deal.rentalDeposit ? ` + fianza de ${formatMoney(deal.rentalDeposit)}` : ''}.
             </p>
+            {deal.rentalDeposit ? <DepositNotice /> : null}
             <div className={styles.dealActions}>
               <button type="button" className={styles.dealCritical} disabled={pending} onClick={() => run(() => confirmDealAction(deal.id))}>
                 {pending ? 'Confirmando…' : 'Confirmar trato'}
@@ -172,7 +174,7 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
               ) : (
                 `Bara Bara cobra ${formatRate(COMMISSION_RATE)} al cerrar; ${otherName} paga lo acordado.`
               )}
-              {kind === 'RENT' && deposit ? ` La fianza de ${formatMoney(deposit)} no paga comisión.` : ''}
+              {kind === 'RENT' && deposit ? ` La fianza de ${formatMoney(deposit)} no paga comisión; la recibes tú y tú la devuelves.` : ''}
             </p>
           )}
           <div className={styles.dealActions}>
@@ -236,6 +238,18 @@ function useDealSheet({ conversationId, otherName, role, kind, suggestedAmount, 
   return null;
 }
 
+/** Quien paga una fianza lo lee antes de confirmar y otra vez antes de transferir. */
+function DepositNotice() {
+  return (
+    <p className={styles.depositNote}>
+      {DEPOSIT_NOTICE} Acuerden por aquí cuándo y cómo se devuelve.{' '}
+      <Link href="/terminos#fianzas" target="_blank" className={styles.dealLink}>
+        Reglas de fianzas
+      </Link>
+    </p>
+  );
+}
+
 /**
  * Cómo pagar el trato: transferencia SPEI directo a la cuenta del vendedor. No se acepta efectivo.
  * La CLABE se pide al confirmar y solo la recibe quien paga.
@@ -276,7 +290,7 @@ function PayBox({ dealId, amount, deposit, otherName }: { dealId: string; amount
           <dt>Monto</dt>
           <dd>
             {formatMoney(amount + (deposit ?? 0))}
-            {deposit ? ` (incluye fianza de ${formatMoney(deposit)}, se devuelve)` : ''}
+            {deposit ? ` (incluye fianza de ${formatMoney(deposit)})` : ''}
           </dd>
         </div>
         <div>
@@ -299,6 +313,7 @@ function PayBox({ dealId, amount, deposit, otherName }: { dealId: string; amount
           </div>
         )}
       </dl>
+      {deposit ? <DepositNotice /> : null}
       <p className={styles.payNote}>
         Transfiere desde la app de tu banco y avisa por aquí. Revisa el objeto o servicio antes de pagar. No se acepta efectivo.
       </p>
