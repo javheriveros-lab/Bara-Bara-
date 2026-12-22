@@ -14,7 +14,7 @@ import type { JwtPayload } from './jwt-payload';
 
 export const BCRYPT_ROUNDS = 12;
 /** Versión vigente de términos y aviso de privacidad (cámbiala al publicar una nueva). */
-export const TERMS_VERSION = '2026-11';
+export const TERMS_VERSION = '2026-12';
 const SOCKET_TOKEN_TTL = '2m';
 const RESET_TTL_MS = 30 * 60_000;
 // Se compara contra este hash cuando el email no existe, para no revelar cuentas por tiempo de respuesta.

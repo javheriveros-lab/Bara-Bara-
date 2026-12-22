@@ -14,7 +14,7 @@ export default function PrivacidadPage() {
     <LegalShell current="/privacidad" title="Aviso de privacidad integral">
       <p>
         Este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares
-        (LFPDPPP), su Reglamento y los Lineamientos del Aviso de Privacidad.
+        (LFPDPPP), publicada en el Diario Oficial de la Federación el 20 de marzo de 2025.
       </p>
 
       <h2>1. Quién es responsable de tus datos</h2>
@@ -26,15 +26,22 @@ export default function PrivacidadPage() {
       <h2>2. Qué datos recabamos</h2>
       <ul>
         <li>
-          <strong>Cuenta:</strong> nombre o apodo, correo electrónico, contraseña (guardada cifrada, nunca en texto
-          legible) y, si la das, tu colonia.
+          <strong>Cuenta:</strong> nombre o apodo, correo electrónico, contraseña (guardada de forma que nadie puede
+          leerla, ni nosotros), la fecha en que aceptaste los términos y, si la das, tu colonia.
         </li>
         <li>
           <strong>Publicaciones y mensajes:</strong> lo que publicas (textos y fotos), los mensajes que envías por el
-          chat y los tratos que cierras.
+          chat, los tratos que registras (precio, fianza y comisión), lo que guardas en “Guardados” y los reportes que haces
+          o que otras personas hacen sobre ti.
         </li>
         <li>
-          <strong>Verificación de identidad (opcional):</strong> fotografía de tu INE por ambos lados y un comprobante de
+          <strong>Ubicación (opcional):</strong> la zona aproximada que eliges para tus publicaciones, que guardamos en un
+          cuadro de unos 300 metros; los puntos de encuentro de una entrega; y, si eres repartidor, tu zona de trabajo y tu
+          posición en vivo mientras llevas un pedido. Tu navegador te pide permiso antes de compartir tu posición. Si la
+          usas para centrar el mapa general, Bara Bara no la recibe.
+        </li>
+        <li>
+          <strong>Verificación de identidad (opcional; necesaria para ser repartidor):</strong> fotografía de tu INE por ambos lados y un comprobante de
           domicilio. La INE contiene datos de identificación (nombre, domicilio, CURP, fecha de nacimiento, fotografía y
           firma). <strong>No recabamos datos personales sensibles</strong> en términos de la LFPDPPP; la fotografía de tu
           rostro se usa solo para confirmar que la identificación es tuya.
@@ -45,7 +52,8 @@ export default function PrivacidadPage() {
         </li>
         <li>
           <strong>Cuenta para recibir pagos:</strong> CLABE y nombre del titular que registras para vender, rentar u
-          ofrecer servicios. Solo se muestran a la persona que confirma un trato contigo, para que te transfiera.
+          ofrecer servicios. Son datos financieros: al guardarlos en tu perfil nos das tu consentimiento expreso para
+          tratarlos y mostrarlos a quien confirma un trato contigo. Puedes borrarlos de tu perfil cuando quieras.
         </li>
         <li>
           <strong>Datos técnicos:</strong> dirección IP y datos del navegador, usados para seguridad (límite de intentos y
@@ -58,10 +66,12 @@ export default function PrivacidadPage() {
       <ol>
         <li>Crear y administrar tu cuenta e iniciar sesión.</li>
         <li>Mostrar tus publicaciones y permitir que otras personas te contacten por el chat.</li>
-        <li>Registrar tratos y calcular, cobrar y conciliar la comisión de 5% en venta, renta y servicios.</li>
-        <li>Verificar tu identidad y domicilio cuando lo solicitas, para otorgarte la insignia de vecino verificado.</li>
+        <li>Registrar tratos y mostrar a quien paga la cuenta a la que debe transferir.</li>
+        <li>Calcular, cobrar y conciliar la comisión de 5% en venta, renta y servicios.</li>
+        <li>Mostrar publicaciones y repartidores en el mapa, y coordinar y seguir las entregas.</li>
+        <li>Verificar tu identidad y domicilio cuando lo solicitas, para otorgarte la insignia “Verificado”.</li>
         <li>Prevenir fraudes, atender reportes, moderar contenido y suspender cuentas que incumplan los términos.</li>
-        <li>Enviarte correos operativos (recuperar contraseña, avisos sobre tu cuenta o tus pagos).</li>
+        <li>Enviarte correos operativos (recuperar tu contraseña o avisarte de algo importante sobre tu cuenta).</li>
         <li>Cumplir obligaciones legales y atender requerimientos de autoridades competentes.</li>
       </ol>
       <p>
@@ -71,8 +81,32 @@ export default function PrivacidadPage() {
 
       <h2>4. Qué ven otras personas</h2>
       <p>
-        Los demás usuarios ven tu nombre o apodo, tu colonia, tus publicaciones, tu reputación y si estás verificado.{' '}
-        <strong>Nunca</strong> mostramos tu correo, tu teléfono, tu domicilio exacto ni tus documentos de identidad.
+        Cualquier persona, incluso sin cuenta, puede ver tu nombre o apodo, tu colonia, tus publicaciones y su zona
+        aproximada, tu reputación y tus insignias (“Verificado” y “Vecino Confiable”, que indica que pagas a tiempo tus
+        comisiones). Además:
+      </p>
+      <ul>
+        <li>
+          <strong>Quien confirma un trato contigo y te va a pagar</strong> ve tu CLABE y el nombre del titular. Tú no ves
+          los datos bancarios de esa persona.
+        </li>
+        <li>
+          <strong>Si te pones en línea como repartidor</strong>, el mapa público muestra tu primer nombre, tu transporte y tu
+          zona aproximada, nunca tu posición real.
+        </li>
+        <li>
+          <strong>En una entrega</strong>, comprador, vendedor y repartidor asignado ven los puntos de encuentro, las notas y,
+          mientras el pedido va en camino, la posición del repartidor. Antes de aceptar, los repartidores solo ven zonas
+          aproximadas.
+        </li>
+        <li>
+          <strong>Quien administra Bara Bara</strong> puede ver tu correo, tus documentos de verificación, tus comprobantes de
+          comisión y los reportes para revisarlos.
+        </li>
+      </ul>
+      <p>
+        <strong>Nunca</strong> mostramos a otros usuarios tu correo, tus documentos de identidad ni tus comprobantes. No
+        escribas tu domicilio ni tu teléfono en publicaciones, chats o puntos de encuentro.
       </p>
 
       <h2>5. Dónde se guardan y con quién se comparten</h2>
@@ -85,19 +119,33 @@ export default function PrivacidadPage() {
         <li>ImageKit: almacenamiento de fotos. Los documentos de identidad y comprobantes se guardan en una carpeta privada, accesible solo con enlaces temporales para revisión.</li>
         <li>Vercel y Railway: alojamiento del sitio y del servidor.</li>
         <li>Resend: envío de correos.</li>
-        <li>Sentry: registro de errores técnicos.</li>
+        <li>Sentry: registro de errores técnicos, cuando está activado.</li>
       </ul>
       <p>
-        Estas remisiones no requieren tu consentimiento (artículo 37 de la LFPDPPP). Solo transferiremos tus datos a
-        autoridades cuando una ley o una orden lo exija.
+        El mapa se carga desde OpenFreeMap: al abrirlo, tu navegador se conecta a ese servicio, que recibe tu dirección IP y
+        la zona del mapa que ves.
+      </p>
+      <p>
+        Aparte de lo que ven
+        otros usuarios según la sección 4, solo comunicaremos tus datos a terceros sin tu consentimiento en los casos que
+        permite el artículo 36 de la LFPDPPP, por ejemplo cuando una autoridad competente lo exija.
       </p>
 
       <h2>6. Cuánto tiempo los conservamos</h2>
       <ul>
         <li>Datos de cuenta y publicaciones: mientras tu cuenta esté activa y hasta 12 meses después de cancelarla.</li>
         <li>Documentos de verificación: hasta 12 meses después de revisarlos, o antes si cancelas tu cuenta.</li>
+        <li>
+          Entregas: el recorrido y la última posición del repartidor se borran al entregar o cancelar. Conservamos los puntos
+          de encuentro, la tarifa y la distancia total como parte del trato.
+        </li>
+        <li>Publicaciones que borras: dejan de verse de inmediato, pero las conservamos con el resto de tu cuenta.</li>
         <li>Información de pagos y tratos: el plazo que exijan las leyes fiscales y mercantiles (hasta 5 años).</li>
       </ul>
+      <p>
+        El borrado de cuentas y documentos lo hacemos manualmente: cuando nos lo pides o cuando se cumple el plazo. Antes de
+        borrarlos podemos mantenerlos bloqueados el tiempo que marque la ley, solo para atender posibles responsabilidades.
+      </p>
 
       <h2>7. Tus derechos ARCO y cómo revocar tu consentimiento</h2>
       <p>
@@ -106,15 +154,16 @@ export default function PrivacidadPage() {
         correo de tu cuenta con:
       </p>
       <ol>
-        <li>Tu nombre y el correo de tu cuenta.</li>
+        <li>Tu nombre, el correo de tu cuenta y dónde quieres recibir la respuesta.</li>
         <li>Una copia de tu identificación (o la de tu representante y el documento que lo acredite).</li>
         <li>Qué derecho quieres ejercer y sobre qué datos.</li>
       </ol>
       <p>
         Te responderemos en un máximo de 20 días hábiles y, si procede, lo haremos efectivo dentro de los 15 días hábiles
-        siguientes. Tu nombre y colonia los puedes cambiar en cualquier momento desde “Editar perfil”. Si consideras que
-        tu derecho no fue atendido, puedes acudir al Instituto o la autoridad que tenga a su cargo la protección de datos
-        personales.
+        siguientes; la ley permite ampliar una vez cada plazo si se justifica. Es gratis, salvo gastos de copias o envío. Tu
+        nombre, colonia y CLABE los puedes cambiar en cualquier momento desde “Editar perfil”. Si consideras que
+        tu derecho no fue atendido, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, que es la autoridad en
+        protección de datos personales.
       </p>
 
       <h2>8. Cookies</h2>

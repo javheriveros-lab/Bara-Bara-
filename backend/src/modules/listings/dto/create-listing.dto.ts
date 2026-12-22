@@ -107,9 +107,9 @@ export class CreateListingDto {
   @IsEnum(RentalPeriod, { message: 'rentalPeriod debe ser HOUR, DAY o WEEK' })
   rentalPeriod?: RentalPeriod;
 
-  /** Obligatorio en renta; 0 = sin depósito. */
+  /** Obligatorio en renta; 0 = sin fianza. */
   @ValidateIf((o: CreateListingDto) => o.type === ListingType.RENT)
-  @IsDefined({ message: 'deposit es obligatorio para una renta (usa 0 si no pides depósito)' })
+  @IsDefined({ message: 'deposit es obligatorio para una renta (usa 0 si no pides fianza)' })
   @Type(() => Number)
   @Min(0)
   @Max(MAX_AMOUNT)

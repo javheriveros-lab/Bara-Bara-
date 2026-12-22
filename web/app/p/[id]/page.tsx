@@ -47,7 +47,7 @@ export default async function ListingPage({ params }: Params) {
   if (l.type === 'RENT' && l.rentalRate != null) {
     price = formatMoney(l.rentalRate);
     priceSuffix = l.rentalPeriod ? RENTAL_PERIOD_LABEL[l.rentalPeriod].suffix : undefined;
-    facts.push({ label: 'Depósito', value: l.deposit ? formatMoney(l.deposit) : 'Sin depósito' });
+    facts.push({ label: 'Fianza', value: l.deposit ? formatMoney(l.deposit) : 'Sin fianza' });
   }
   if (l.type === 'BARTER') {
     facts.push({ label: 'Acepta servicios', value: l.acceptsServices ? 'Sí' : 'Solo objetos' });
@@ -62,6 +62,7 @@ export default async function ListingPage({ params }: Params) {
       priceSuffix={priceSuffix}
       commissionBase={l.type === 'RENT' ? l.rentalRate : l.price}
       facts={facts}
+      hasDeposit={l.type === 'RENT' && !!l.deposit}
       wants={l.type === 'BARTER' ? l.barterWants : undefined}
       description={l.description}
       neighborhood={l.neighborhood}

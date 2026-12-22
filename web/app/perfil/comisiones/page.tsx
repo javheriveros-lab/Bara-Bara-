@@ -47,7 +47,7 @@ export default async function ComisionesPage() {
           <p className={styles.note}>
             Bara Bara cobra 5% en venta, renta y servicios cuando se confirma el trato; el intercambio es gratis. Se descuenta de
             lo que tú recibes y tienes {COMMISSION_DUE_DAYS} días para pagarla por SPEI. En renta se cobra solo sobre la
-            tarifa, nunca sobre la fianza.
+            tarifa, nunca sobre la fianza. <Link href="/terminos#comisiones">Reglas de comisiones</Link>
           </p>
           {s.reliablePayer && (
             <span className={styles.badgeOn}>

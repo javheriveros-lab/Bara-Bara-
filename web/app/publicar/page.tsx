@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Publicar · Bara Bara' };
 
 const KINDS: { kind: CardKind; title: string; heading: string; text: string }[] = [
   { kind: 'SALE', title: 'Vender', heading: 'Agrega tu producto', text: 'Dale otra vida a lo que ya no usas.' },
-  { kind: 'RENT', title: 'Rentar', heading: 'Agrega tu producto en renta', text: 'Herramientas, equipo, tecnología. Con depósito opcional.' },
+  { kind: 'RENT', title: 'Rentar', heading: 'Agrega tu producto en renta', text: 'Herramientas, equipo, tecnología. Con fianza opcional.' },
   { kind: 'BARTER', title: 'Intercambiar', heading: 'Agrega tu artículo para intercambiar', text: 'Cambia sin dinero: di qué ofreces y qué buscas.' },
   { kind: 'SERVICE', title: 'Ofrecer un servicio', heading: 'Agrega tu servicio', text: 'Tu oficio para la comunidad, con precio claro o a cotizar.' },
 ];

@@ -89,7 +89,7 @@ export class DealsService {
       kind === 'BARTER'
         ? 'Propuso cerrar el intercambio'
         : kind === 'RENT'
-          ? `Propuso cerrar la renta en ${money(split.amount)}${rentalDeposit ? ` + fianza de ${money(rentalDeposit)} (se devuelve)` : ''}`
+          ? `Propuso cerrar la renta en ${money(split.amount)}${rentalDeposit ? ` + fianza de ${money(rentalDeposit)} (la recibe y la devuelve quien publica)` : ''}`
           : `Propuso cerrar el trato en ${money(split.amount)}`;
     await this.announce(deal, userId, body);
     return deal;
