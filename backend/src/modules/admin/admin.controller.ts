@@ -1,11 +1,14 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { CommissionPaymentStatus, ReportStatus, VerificationStatus } from '@prisma/client';
-import { IsEnum, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ParseObjectIdPipe } from '../../common/validation/parse-object-id.pipe';
+import { trim } from '../../common/validation/transforms';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthUser } from '../auth/jwt-payload';
 import { BillingService } from '../billing/billing.service';
+import { DealsService } from '../deals/deals.service';
 import { ReportsService } from '../reports/reports.service';
 import { ReviewNoteDto } from '../verification/dto/verification.dto';
 import { VerificationService } from '../verification/verification.service';
@@ -29,7 +32,16 @@ class PaymentsQuery {
   status: CommissionPaymentStatus = 'PROOF_SUBMITTED';
 }
 
-/** Revisión manual: verificaciones de identidad y comprobantes de pago de comisiones. */
+class CommissionsQuery {
+  /** Título de la publicación, nombre o correo de cualquiera de las partes. */
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(80)
+  q?: string;
+}
+
+/** Revisión manual: verificaciones de identidad, comisiones y sus comprobantes, y reportes. */
 @Controller('admin')
 @UseGuards(JwtAuthGuard, AdminGuard)
 export class AdminController {
@@ -37,6 +49,7 @@ export class AdminController {
     private readonly verification: VerificationService,
     private readonly billing: BillingService,
     private readonly reports: ReportsService,
+    private readonly deals: DealsService,
   ) {}
 
   @Get('verifications')
@@ -75,6 +88,19 @@ export class AdminController {
     @Body() { note }: ReviewNoteDto,
   ) {
     return this.billing.reject(id, admin.id, note);
+  }
+
+  /** Tratos confirmados con comisión por cobrar. */
+  @Get('commissions')
+  commissions(@Query() { q }: CommissionsQuery) {
+    return this.deals.listPendingCommissions(q || undefined);
+  }
+
+  /** El trato se cayó: lo cancela junto con su comisión. El motivo queda como registro interno. */
+  @Post('deals/:id/cancel')
+  @HttpCode(HttpStatus.OK)
+  cancelDeal(@CurrentUser() admin: AuthUser, @Param('id', ParseObjectIdPipe) id: string, @Body() { note }: ReviewNoteDto) {
+    return this.deals.cancelByAdmin(id, admin.id, note);
   }
 
   @Get('reports')

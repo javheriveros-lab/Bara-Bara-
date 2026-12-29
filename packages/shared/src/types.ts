@@ -194,8 +194,8 @@ export interface ChatMessage {
   senderId: string;
   body: string;
   createdAt: string;
-  /** 'DEAL' / 'DELIVERY': aviso del sistema sobre el trato o la entrega. null = texto. */
-  kind: 'TEXT' | 'DEAL' | 'DELIVERY' | null;
+  /** 'DEAL' / 'DELIVERY': aviso sobre el trato o la entrega. 'SYSTEM': aviso del equipo de Bara Bara. null = texto. */
+  kind: 'TEXT' | 'DEAL' | 'DELIVERY' | 'SYSTEM' | null;
   dealId: string | null;
 }
 

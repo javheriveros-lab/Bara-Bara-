@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { requireUser, getSessionToken } from '@/lib/session';
 import styles from './admin.module.css';
+import { CancelDealForm } from './CancelDealForm';
 import { ReportReview } from './ReportReview';
 import { ReviewForm } from './ReviewForm';
 
@@ -29,6 +30,18 @@ interface PaymentReview {
   proofSubmittedAt: string | null;
   user: { id: string; displayName: string; email: string };
   deals: { id: string; kind: CardKind; amount: number; commission: number; itemTitle: string; buyerName: string }[];
+}
+
+interface PendingCommission {
+  id: string;
+  kind: CardKind;
+  amount: number;
+  commission: number;
+  confirmedAt: string | null;
+  dueAt: string | null;
+  itemTitle: string;
+  seller: { id: string; displayName: string; email: string };
+  buyer: { id: string; displayName: string; email: string };
 }
 
 interface ReportRow {
@@ -59,12 +72,12 @@ const dateFmt = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyl
 const fmt = (iso: string | null) => (iso ? dateFmt.format(new Date(iso)) : '-');
 
 /** Solo ADMIN (el backend lo vuelve a comprobar en cada llamada). Para los demás, no existe. */
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string | string[] }> }) {
   const user = await requireUser('/admin');
   if (user.role !== 'ADMIN') notFound();
 
-  const requested = (await searchParams).tab;
-  const tab = requested === 'pagos' || requested === 'reportes' ? requested : 'verificaciones';
+  const { tab: requested, q } = await searchParams;
+  const tab = requested === 'pagos' || requested === 'comisiones' || requested === 'reportes' ? requested : 'verificaciones';
   const token = await getSessionToken();
 
   return (
@@ -77,6 +90,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Link href="/admin?tab=pagos" aria-current={tab === 'pagos' ? 'page' : undefined}>
           Comprobantes de pago
         </Link>
+        <Link href="/admin?tab=comisiones" aria-current={tab === 'comisiones' ? 'page' : undefined}>
+          Comisiones por cobrar
+        </Link>
         <Link href="/admin?tab=reportes" aria-current={tab === 'reportes' ? 'page' : undefined}>
           Reportes
         </Link>
@@ -84,6 +100,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className={styles.hint}>Los enlaces a documentos caducan en 10 minutos. Recarga la página para generar nuevos.</p>
       {tab === 'verificaciones' && <Verifications token={token} />}
       {tab === 'pagos' && <Payments token={token} />}
+      {tab === 'comisiones' && <Commissions token={token} q={typeof q === 'string' ? q.trim().slice(0, 80) : ''} />}
       {tab === 'reportes' && <Reports token={token} />}
     </main>
   );
@@ -148,6 +165,55 @@ async function Payments({ token }: { token?: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Tratos confirmados con comisión pendiente, para cancelar los que se cayeron sin pago ni entrega. */
+async function Commissions({ token, q }: { token?: string; q: string }) {
+  const res = await apiFetch<PendingCommission[]>(`/admin/commissions${q ? `?q=${encodeURIComponent(q)}` : ''}`, { token });
+  if (!res.ok) throw new Error('No pudimos cargar las comisiones');
+
+  return (
+    <>
+      <form action="/admin" className={styles.search} role="search">
+        <input type="hidden" name="tab" value="comisiones" />
+        <label htmlFor="buscar-comision" className={styles.noteLabel}>
+          Busca por publicación, nombre o correo
+        </label>
+        <div className={styles.searchRow}>
+          <input id="buscar-comision" name="q" type="search" maxLength={80} defaultValue={q} className={styles.noteInput} />
+          <button type="submit" className={styles.approve}>
+            Buscar
+          </button>
+        </div>
+      </form>
+      {res.data.length === 50 && <p className={styles.hint}>Se muestran las 50 más recientes. Usa el buscador para ver otras.</p>}
+      {!res.data.length ? (
+        <p className={styles.empty}>{q ? `No hay comisiones por cobrar que coincidan con "${q}".` : 'No hay comisiones por cobrar.'}</p>
+      ) : (
+        <ul className={styles.queue}>
+          {res.data.map((d) => (
+            <li key={d.id} className={styles.item}>
+              <header className={styles.itemHeader}>
+                <strong>
+                  {CARD_KIND_LABEL[d.kind]} · {d.itemTitle}
+                </strong>
+                <span className={styles.meta}>
+                  Trato por {formatMoney(d.amount)} · comisión {formatMoney(d.commission)}
+                </span>
+                <span className={styles.meta}>
+                  Confirmado {fmt(d.confirmedAt)} · vence {fmt(d.dueAt)}
+                </span>
+                <span className={styles.meta}>
+                  Publicó {d.seller.displayName} ({d.seller.email}) · confirmó {d.buyer.displayName} ({d.buyer.email})
+                </span>
+              </header>
+              <CancelDealForm dealId={d.id} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
