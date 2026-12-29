@@ -9,6 +9,7 @@ import {
   type LatLng,
   type MapCourier,
   type MapItem,
+  PRIVACY_GRID_DEG,
 } from '@bara/shared';
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import Link from 'next/link';
@@ -18,6 +19,7 @@ import { loadMapAction } from '../../lib/map-actions';
 import { buildFigures, buildPoints, figureInputs, KIND_COLOR, BARTER_WANTS_COLOR, COURIER_COLOR } from './figures';
 import styles from './Map.module.css';
 import { prefersReducedMotion, useMap } from './useMap';
+import { MAX_ACCURACY_M, type UserPosition, useUserLocation } from './useUserLocation';
 
 type Filter = 'SALE_RENT' | 'SERVICE' | 'BARTER' | 'COURIER';
 
@@ -30,6 +32,12 @@ const FILTERS: { id: Filter; label: string; color: string }[] = [
 
 /** Debajo de este zoom se muestran grupos en vez de figuras 3D (rendimiento y legibilidad). */
 const FIGURE_MIN_ZOOM = 12.5;
+
+/**
+ * Área que se pide a la API, redondeada hacia afuera a la cuadrícula de privacidad (~330 m).
+ * Al centrar el mapa en ti, la caja exacta delataría tu posición; así solo se sabe la zona.
+ */
+const outward = (deg: number, round: (n: number) => number) => round(deg / PRIVACY_GRID_DEG) * PRIVACY_GRID_DEG;
 
 type Selected = { type: 'item'; item: MapItem } | { type: 'courier'; courier: MapCourier } | null;
 type LoadState = 'loading' | 'ready' | 'offline';
@@ -49,8 +57,6 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
   const [truncated, setTruncated] = useState(false);
   const [load, setLoad] = useState<LoadState>('loading');
   const [selected, setSelected] = useState<Selected>(null);
-  const [me, setMe] = useState<LatLng | null>(null);
-  const [locating, setLocating] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [zoomedOut, setZoomedOut] = useState(false);
 
@@ -72,7 +78,16 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
     ];
     const id = ++requestRef.current;
     setLoad('loading');
-    const res = await loadMapAction({ w: b.getWest(), s: b.getSouth(), e: b.getEast(), n: b.getNorth() }, kinds, f.has('COURIER'));
+    const res = await loadMapAction(
+      {
+        w: outward(b.getWest(), Math.floor),
+        s: outward(b.getSouth(), Math.floor),
+        e: outward(b.getEast(), Math.ceil),
+        n: outward(b.getNorth(), Math.ceil),
+      },
+      kinds,
+      f.has('COURIER'),
+    );
     if (id !== requestRef.current) return; // llegó una respuesta más nueva
     if (!res) return setLoad('offline');
     setItems(res.items);
@@ -184,21 +199,15 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
       return next;
     });
 
-  /** Tu ubicación solo vive en esta pestaña: centra el mapa y calcula distancias; nunca se envía. */
-  const locate = () => {
-    if (!('geolocation' in navigator)) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setMe(p);
-        setLocating(false);
-        map?.flyTo({ center: [p.lng, p.lat], zoom: 15, duration: prefersReducedMotion() ? 0 : 1200 });
-      },
-      () => setLocating(false),
-      { enableHighAccuracy: false, maximumAge: 120_000, timeout: 10_000 },
-    );
-  };
+  /** Tu ubicación solo vive en esta pestaña: centra el mapa, dibuja tu punto y calcula distancias. */
+  const flyToMe = (p: UserPosition) =>
+    map?.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15), duration: prefersReducedMotion() ? 0 : 1200 });
+  const { me, locating, error: geoError, locate } = useUserLocation(map, { follow: true, below: 'fig-cluster', onLocated: flyToMe });
+  const geoNote =
+    geoError ??
+    (me && me.accuracy > MAX_ACCURACY_M
+      ? `Tu señal es débil: el punto puede variar ${me.accuracy < 1000 ? `unos ${Math.round(me.accuracy / 50) * 50} m` : `cerca de ${(me.accuracy / 1000).toFixed(1)} km`}.`
+      : null);
 
   const focus = (lat: number, lng: number) =>
     map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 15.5), duration: prefersReducedMotion() ? 0 : 900 });
@@ -233,13 +242,17 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
         </div>
         <div className={styles.tools}>
           <button type="button" className={styles.tool} onClick={locate} disabled={locating || !map}>
-            {locating ? 'Ubicando…' : 'Cerca de mí'}
+            {locating ? 'Ubicando…' : 'Mi ubicación'}
           </button>
           <button type="button" className={styles.tool} aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)}>
             {listOpen ? 'Ocultar lista' : 'Ver como lista'}
           </button>
         </div>
       </div>
+
+      <p className={styles.geoNote} role="status">
+        {geoNote}
+      </p>
 
       <div className={styles.stage}>
         <div ref={containerRef} className={styles.canvas} aria-hidden={failed} />
@@ -347,6 +360,9 @@ function Legend() {
         </li>
         <li>
           <span className={styles.legendSwatch} style={{ background: COURIER_COLOR }} aria-hidden /> Rombo: repartidor en línea
+        </li>
+        <li>
+          <span className={styles.legendMe} aria-hidden /> Punto blanco con aro violeta: tu ubicación (solo la ves tú)
         </li>
       </ul>
       <p className={styles.muted}>Las figuras marcan zonas aproximadas (unos 300 m), nunca domicilios.</p>
