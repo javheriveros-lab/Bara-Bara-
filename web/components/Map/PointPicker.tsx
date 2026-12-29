@@ -96,6 +96,12 @@ export function PointPicker({ label, hint, mode, value, onChange, names, referen
   const { locating, error: geoError, locate } = useUserLocation(map, {
     highAccuracy: mode === 'meeting',
     below: 'pick-area',
+    // El punto elegido queda a la vista aunque coincida con tu lugar.
+    obstacles: (m) => {
+      if (!shown) return [];
+      const { x, y } = m.project([shown.lng, shown.lat]);
+      return [[x - 12, y - 12, x + 12, y + 12]];
+    },
     onLocated: ({ lat, lng }) => {
       onChange(mode === 'zone' ? snap({ lat, lng }) : { lat, lng });
       map?.flyTo({ center: [lng, lat], zoom: 15.5, duration: prefersReducedMotion() ? 0 : 900 });

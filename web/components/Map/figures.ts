@@ -20,6 +20,8 @@ export const MAP_ICON: Record<CardKind, { name: string; label: string }> = {
   BARTER: { name: 'intercambio', label: 'Intercambio' },
   SERVICE: { name: 'servicios', label: 'Servicios' },
 };
+/** Tu ubicación. No es una categoría: la dibuja userMarker.ts, solo en tu pantalla. */
+export const MY_LOCATION_ICON = 'mi-ubicacion';
 /** Imagen normal (144 px) o doble (288 px) según la densidad de la pantalla. */
 export const iconUrl = (name: string, scale: 1 | 2) => `/map-icons/${name}${scale === 2 ? '@2x' : ''}.webp`;
 

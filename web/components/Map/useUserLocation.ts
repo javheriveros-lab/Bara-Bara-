@@ -4,7 +4,7 @@ import type { LatLng } from '@bara/shared';
 import { distanceKm } from '@bara/shared';
 import type { GeoJSONSource, Map as MLMap, Marker } from 'maplibre-gl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import styles from './UserMarker.module.css';
+import { type Box, buildUserMarker, placeUserMarker } from './userMarker';
 
 export interface UserPosition extends LatLng {
   /** Radio de error del GPS en metros (lo da el navegador). */
@@ -15,10 +15,6 @@ export interface UserPosition extends LatLng {
 export const MAX_ACCURACY_M = 250;
 /** Movimientos menores son ruido del GPS: no se redibuja. */
 const MIN_MOVE_M = 4;
-/** Cuánto dura la etiqueta al ubicarte o al tocar el punto. */
-const LABEL_MS = 3500;
-/** Radio de toque alrededor del punto (44 px de diámetro). */
-const HIT_PX = 22;
 const AREA = 'me-area';
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
@@ -34,6 +30,8 @@ interface Options {
   highAccuracy?: boolean;
   /** Capa bajo la cual se dibuja el círculo de precisión. */
   below?: string;
+  /** Lo que el pin no debe tapar (px dentro del mapa). */
+  obstacles?: (map: MLMap) => Box[];
   /** Posición pedida con el botón (no en cada actualización). */
   onLocated?: (p: UserPosition) => void;
 }
@@ -42,14 +40,15 @@ interface Options {
  * "Mi ubicación": pide la posición, la dibuja con un marcador propio y la mantiene al día.
  * Privacidad: la posición solo vive en la memoria de esta pestaña; este hook nunca la envía ni la guarda.
  */
-export function useUserLocation(map: MLMap | null, { follow = false, highAccuracy = false, below, onLocated }: Options = {}) {
+export function useUserLocation(map: MLMap | null, { follow = false, highAccuracy = false, below, obstacles, onLocated }: Options = {}) {
   const [me, setMe] = useState<UserPosition | null>(null);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const markerRef = useRef<{ marker: Marker; root: HTMLElement } | null>(null);
-  const labelTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const markerRef = useRef<Marker | null>(null);
   const onLocatedRef = useRef(onLocated);
   onLocatedRef.current = onLocated;
+  const obstaclesRef = useRef(obstacles);
+  obstaclesRef.current = obstacles;
   const located = me !== null;
 
   const update = useCallback(
@@ -60,15 +59,6 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
     [],
   );
 
-  /** Enseña la etiqueta un momento (toque o recién ubicado). */
-  const flashLabel = useCallback(() => {
-    const root = markerRef.current?.root;
-    if (!root) return;
-    root.dataset.label = 'on';
-    clearTimeout(labelTimer.current);
-    labelTimer.current = setTimeout(() => delete root.dataset.label, LABEL_MS);
-  }, []);
-
   const locate = useCallback(() => {
     if (!('geolocation' in navigator)) return setError('Tu navegador no comparte ubicación.');
     setLocating(true);
@@ -78,7 +68,6 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
         const p = toPosition(pos);
         update(p);
         setLocating(false);
-        flashLabel();
         onLocatedRef.current?.(p);
       },
       (e) => {
@@ -91,7 +80,7 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
       },
       { enableHighAccuracy: highAccuracy, timeout: 10_000, maximumAge: 10_000 },
     );
-  }, [flashLabel, highAccuracy, update]);
+  }, [highAccuracy, update]);
 
   // Seguimiento: solo después de ubicarte y con la pestaña visible (el GPS gasta batería).
   useEffect(() => {
@@ -127,33 +116,21 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
     void import('maplibre-gl').then(({ default: maplibregl }) => {
       const at = meRef.current;
       if (disposed || !at) return;
-      const root = buildMarker();
+      const root = buildUserMarker();
       const marker = new maplibregl.Marker({ element: root, anchor: 'center' }).setLngLat([at.lng, at.lat]).addTo(map);
       // Marker pone la etiqueta genérica "Map marker": se reemplaza después de agregarlo.
       root.setAttribute('role', 'img');
-      root.setAttribute('aria-label', 'Tu ubicación');
-      markerRef.current = { marker, root };
-      flashLabel();
+      root.setAttribute('aria-label', 'Mi ubicación');
+      markerRef.current = marker;
 
-      // El marcador deja pasar todos los toques al mapa (pointer-events: none): la etiqueta se decide
-      // por cercanía al punto, así nunca bloquea una figura.
-      const near = (p: { x: number; y: number }) => {
-        const c = map.project(marker.getLngLat());
-        return Math.hypot(p.x - c.x, p.y - c.y) <= HIT_PX;
-      };
-      const onMove = (e: { point: { x: number; y: number } }) => root.toggleAttribute('data-hover', near(e.point));
-      const onOut = () => root.removeAttribute('data-hover');
-      const onClick = (e: { point: { x: number; y: number } }) => {
-        if (near(e.point)) flashLabel();
-      };
-      map.on('mousemove', onMove);
-      map.on('mouseout', onOut);
-      map.on('click', onClick);
+      // Al terminar cada movimiento, carga o selección se revisa si el pin tapa algún ícono.
+      const place = () => placeUserMarker(map, root, map.project(marker.getLngLat()), obstaclesRef.current?.(map) ?? []);
+      map.on('idle', place);
+      map.on('moveend', place);
+      place();
       cleanup = () => {
-        clearTimeout(labelTimer.current);
-        map.off('mousemove', onMove);
-        map.off('mouseout', onOut);
-        map.off('click', onClick);
+        map.off('idle', place);
+        map.off('moveend', place);
         marker.remove();
         markerRef.current = null;
       };
@@ -162,11 +139,11 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
       disposed = true;
       cleanup?.();
     };
-  }, [map, located, flashLabel]);
+  }, [map, located]);
 
   useEffect(() => {
     if (!map || !me) return;
-    markerRef.current?.marker.setLngLat([me.lng, me.lat]);
+    markerRef.current?.setLngLat([me.lng, me.lat]);
     if (!map.getSource(AREA)) {
       const before = below && map.getLayer(below) ? below : undefined;
       map.addSource(AREA, { type: 'geojson', data: EMPTY });
@@ -180,20 +157,6 @@ export function useUserLocation(map: MLMap | null, { follow = false, highAccurac
   }, [map, me, below]);
 
   return { me, locating, error, locate };
-}
-
-/** Punto blanco con aro violeta, pulso y etiqueta. MapLibre mueve la raíz; las animaciones van en los hijos. */
-function buildMarker() {
-  const root = document.createElement('div');
-  root.className = styles.marker;
-  for (const name of ['pulse', 'core', 'label'] as const) {
-    const el = document.createElement('span');
-    el.className = styles[name];
-    el.setAttribute('aria-hidden', 'true');
-    if (name === 'label') el.textContent = 'Tu ubicación';
-    root.append(el);
-  }
-  return root;
 }
 
 /** Círculo en metros reales (se ve en perspectiva con el mapa inclinado), con tope de tamaño. */
