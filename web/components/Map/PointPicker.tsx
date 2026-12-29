@@ -2,9 +2,10 @@
 
 import { type LatLng, PRIVACY_GRID_DEG, snapToGrid } from '@bara/shared';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import styles from './PointPicker.module.css';
 import { CDMX, prefersReducedMotion, useMap } from './useMap';
+import { useUserLocation } from './useUserLocation';
 
 interface PointPickerProps {
   label: string;
@@ -45,8 +46,6 @@ export function PointPicker({ label, hint, mode, value, onChange, names, referen
   const ref = useRef<HTMLDivElement>(null);
   const start = value ?? reference ?? CDMX;
   const { map, failed } = useMap(ref, { center: start, zoom: value ? 15 : 13.5 });
-  const [locating, setLocating] = useState(false);
-  const [geoError, setGeoError] = useState<string | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -93,24 +92,15 @@ export function PointPicker({ label, hint, mode, value, onChange, names, referen
     });
   }, [map, shown?.lat, shown?.lng, reference?.lat, reference?.lng, mode, color]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const useMine = () => {
-    if (!('geolocation' in navigator)) return setGeoError('Tu navegador no comparte ubicación.');
-    setLocating(true);
-    setGeoError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        onChange(p);
-        map?.flyTo({ center: [p.lng, p.lat], zoom: 15.5, duration: prefersReducedMotion() ? 0 : 900 });
-        setLocating(false);
-      },
-      () => {
-        setGeoError('No pudimos obtener tu ubicación. Toca el mapa para elegirla.');
-        setLocating(false);
-      },
-      { enableHighAccuracy: mode === 'meeting', timeout: 10_000, maximumAge: 60_000 },
-    );
-  };
+  /** Elige tu posición y la marca en el mapa. En modo zona solo se entrega el cuadro de ~330 m. */
+  const { locating, error: geoError, locate } = useUserLocation(map, {
+    highAccuracy: mode === 'meeting',
+    below: 'pick-area',
+    onLocated: ({ lat, lng }) => {
+      onChange(mode === 'zone' ? snap({ lat, lng }) : { lat, lng });
+      map?.flyTo({ center: [lng, lat], zoom: 15.5, duration: prefersReducedMotion() ? 0 : 900 });
+    },
+  });
 
   const useCenter = () => {
     if (!map) return;
@@ -132,7 +122,7 @@ export function PointPicker({ label, hint, mode, value, onChange, names, referen
         {failed && <p className={styles.failed}>El mapa no cargó. Usa «Mi ubicación».</p>}
       </div>
       <div className={styles.row}>
-        <button type="button" className={styles.button} onClick={useMine} disabled={locating}>
+        <button type="button" className={styles.button} onClick={locate} disabled={locating}>
           {locating ? 'Ubicando…' : 'Mi ubicación'}
         </button>
         <button type="button" className={styles.button} onClick={useCenter} disabled={!map}>

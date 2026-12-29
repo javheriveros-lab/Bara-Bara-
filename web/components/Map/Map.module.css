@@ -179,6 +179,25 @@
   border-radius: 3px;
 }
 
+.legendMe {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #bb86fc;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.geoNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.geoNote:empty {
+  display: none;
+}
+
 /* Tarjeta de la figura elegida: a la derecha en escritorio, hoja inferior en celular. */
 .card {
   position: absolute;
@@ -480,6 +499,8 @@
 @media (max-width: 860px) {
   .toolbar {
     flex-direction: column;
+    /* Con wrap en columna, los filtros imponen su ancho completo y la página se desborda. */
+    flex-wrap: nowrap;
     align-items: stretch;
   }
   .tools > * {
