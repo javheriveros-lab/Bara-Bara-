@@ -16,7 +16,7 @@ import {
 import type { GeoJSONSource, LngLatBoundsLike, Map as MLMap } from 'maplibre-gl';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
-import { buildFigures, COURIER_COLOR } from '@/components/Map/figures';
+import { buildCouriers, COURIER_COLOR } from '@/components/Map/figures';
 import { prefersReducedMotion, useMap } from '@/components/Map/useMap';
 import { type DeliveryStep, deliveryStepAction, getDeliveryAction, sendTrackPingAction } from '@/lib/delivery-actions';
 import { formatMoney } from '@/lib/format';
@@ -376,5 +376,5 @@ function paintTrack(map: MLMap, d: DeliveryView) {
         : [line(enRoute && d.last ? [[d.last.lng, d.last.lat], [d.dropoff.lng, d.dropoff.lat]] : [[d.pickup.lng, d.pickup.lat], [d.dropoff.lng, d.dropoff.lat]])],
   });
   set('trk-pts', { type: 'FeatureCollection', features: [point(d.pickup, PICKUP_COLOR), point(d.dropoff, DROPOFF_COLOR)] });
-  set('trk-courier', enRoute && d.last ? buildFigures([{ fid: 'c', ftype: 'courier', kind: 'COURIER', lat: d.last.lat, lng: d.last.lng }], null) : EMPTY);
+  set('trk-courier', enRoute && d.last ? buildCouriers([{ id: 'c', lat: d.last.lat, lng: d.last.lng }]) : EMPTY);
 }

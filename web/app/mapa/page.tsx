@@ -27,7 +27,7 @@ export default async function MapaPage({ searchParams }: { searchParams: SearchP
         <div>
           <h1 className={styles.title}>Mapa de tu colonia</h1>
           <p className={styles.lead}>
-            Toca una figura para ver qué ofrecen. Cada figura marca una zona aproximada de unos 300 m, nunca un domicilio.
+            Toca un ícono para ver qué ofrecen. Cada ícono marca una zona aproximada de unos 300 m, nunca un domicilio.
           </p>
         </div>
         <Link href="/repartidor" className={styles.courierLink}>
