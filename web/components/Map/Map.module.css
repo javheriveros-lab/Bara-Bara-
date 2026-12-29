@@ -188,6 +188,42 @@
   background: #fff;
 }
 
+.legendCount {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fdd835;
+  color: #121212;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.legendDot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: #5eead4;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Deja libre el botón de cerrar. */
+  padding-right: 40px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.pager > span {
+  flex: 1;
+}
+
 .geoNote {
   margin: 0;
   color: var(--text-muted);

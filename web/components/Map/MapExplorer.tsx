@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  CARD_KIND_LABEL,
   COURIER_VEHICLE_LABEL,
   type CardKind,
   distanceKm,
@@ -11,12 +10,13 @@ import {
   type MapItem,
   PRIVACY_GRID_DEG,
 } from '@bara/shared';
-import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { startConversationAction } from '../../lib/chat-actions';
 import { loadMapAction } from '../../lib/map-actions';
-import { buildFigures, buildPoints, figureInputs, KIND_COLOR, BARTER_WANTS_COLOR, COURIER_COLOR } from './figures';
+import { buildCouriers, buildPoints, COURIER_COLOR, KIND_COLOR, MAP_ICON } from './figures';
+import { addPinIcons, addPinSources, LOWEST_PIN_LAYER, PIN_LAYERS, setPinOpacity, setPins, setSelectedPin } from './iconLayers';
 import styles from './Map.module.css';
 import { prefersReducedMotion, useMap } from './useMap';
 import { MAX_ACCURACY_M, type UserPosition, useUserLocation } from './useUserLocation';
@@ -25,13 +25,21 @@ type Filter = 'SALE_RENT' | 'SERVICE' | 'BARTER' | 'COURIER';
 
 const FILTERS: { id: Filter; label: string; color: string }[] = [
   { id: 'SALE_RENT', label: 'Venta y renta', color: KIND_COLOR.SALE },
-  { id: 'SERVICE', label: 'Chamba de barrio', color: KIND_COLOR.SERVICE },
-  { id: 'BARTER', label: 'Intercambio', color: KIND_COLOR.BARTER },
+  { id: 'SERVICE', label: MAP_ICON.SERVICE.label, color: KIND_COLOR.SERVICE },
+  { id: 'BARTER', label: MAP_ICON.BARTER.label, color: KIND_COLOR.BARTER },
   { id: 'COURIER', label: 'Repartidores', color: COURIER_COLOR },
 ];
 
-/** Debajo de este zoom se muestran grupos en vez de figuras 3D (rendimiento y legibilidad). */
-const FIGURE_MIN_ZOOM = 12.5;
+/** Debajo de este zoom un repartidor es un punto; encima, su figura 3D. */
+const COURIER_3D_ZOOM = 12.5;
+/** Más lejos, un ícono puede cubrir a los de otra categoría: se avisa que hay que acercarse. */
+const CROWDED_ZOOM = 12.5;
+/** Si un grupo solo se separaría más allá de este zoom, sus publicaciones comparten zona. */
+const SAME_SPOT_ZOOM = 18;
+/** Publicaciones a menos de esto se enciman a cualquier zoom útil: se hojean en una sola tarjeta. */
+const SAME_SPOT_KM = 0.06;
+const COURIER_LAYERS = ['courier-3d', 'courier-glow', 'courier-dot'];
+const HIT_LAYERS = [...COURIER_LAYERS, ...PIN_LAYERS];
 
 /**
  * Área que se pide a la API, redondeada hacia afuera a la cuadrícula de privacidad (~330 m).
@@ -39,13 +47,15 @@ const FIGURE_MIN_ZOOM = 12.5;
  */
 const outward = (deg: number, round: (n: number) => number) => round(deg / PRIVACY_GRID_DEG) * PRIVACY_GRID_DEG;
 
-type Selected = { type: 'item'; item: MapItem } | { type: 'courier'; courier: MapCourier } | null;
+/** `group`: ids de todo lo publicado en la misma zona, para pasar de uno a otro. */
+type Selected = { type: 'item'; item: MapItem; group?: string[] } | { type: 'courier'; courier: MapCourier } | null;
 type LoadState = 'loading' | 'ready' | 'offline';
 
 export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; initialView?: { lat: number; lng: number; zoom: number } | null }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { map, failed } = useMap(containerRef, {
-    pitch: 58,
+    // Inclinado para que se sienta 3D, sin juntar tanto los íconos del fondo.
+    pitch: 42,
     bearing: -18,
     zoom: initialView?.zoom ?? 14,
     ...(initialView && { center: { lat: initialView.lat, lng: initialView.lng } }),
@@ -59,9 +69,9 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
   const [selected, setSelected] = useState<Selected>(null);
   const [listOpen, setListOpen] = useState(false);
   const [zoomedOut, setZoomedOut] = useState(false);
+  const [iconsReady, setIconsReady] = useState(false);
 
   const selectedId = selected ? (selected.type === 'item' ? selected.item.id : selected.courier.id) : null;
-  const inputs = useMemo(() => figureInputs(items, couriers), [items, couriers]);
 
   // ── Datos del área visible (se pide al terminar de mover el mapa) ──
   const requestRef = useRef(0);
@@ -99,25 +109,32 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
   // Capas una sola vez, al tener el mapa listo.
   useEffect(() => {
     if (!map) return;
+    let alive = true;
     setupLayers(map);
+    // Si las imágenes fallan quedan los puntos de color, que también se pueden tocar.
+    addPinIcons(map, 'courier-dot', () => alive).then(
+      () => alive && setIconsReady(true),
+      () => undefined,
+    );
     let timer: ReturnType<typeof setTimeout> | undefined;
     const onMove = () => {
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(map), 300);
-      setZoomedOut(map.getZoom() < FIGURE_MIN_ZOOM);
+      setZoomedOut(map.getZoom() < CROWDED_ZOOM);
     };
     map.on('moveend', onMove);
     onMove();
     return () => {
+      alive = false;
       clearTimeout(timer);
       map.off('moveend', onMove);
     };
   }, [map, refresh]);
 
-  // Las figuras emergen del piso la primera vez y al cambiar filtros (no en cada arrastre).
+  // Todo aparece con suavidad la primera vez y al cambiar filtros (no en cada arrastre).
   const riseRef = useRef(true);
 
-  // Cambio de filtros: se vuelve a pedir y las figuras emergen otra vez.
+  // Cambio de filtros: se vuelve a pedir y todo vuelve a aparecer.
   const firstFilters = useRef(true);
   useEffect(() => {
     if (!map) return;
@@ -129,67 +146,92 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
     void refresh(map);
   }, [filters, map, refresh]);
 
-  // Pintar figuras. Emergen del piso la primera vez y al cambiar filtros (no en cada arrastre).
+  // Publicaciones y repartidores. El elegido se dibuja aparte, más grande.
   useEffect(() => {
-    if (!map) return;
-    (map.getSource('fig-poly') as GeoJSONSource | undefined)?.setData(buildFigures(inputs, selectedId));
-    (map.getSource('fig-pts') as GeoJSONSource | undefined)?.setData(buildPoints(inputs));
-    if (riseRef.current && inputs.length) {
-      riseRef.current = false;
-      return rise(map);
-    }
-  }, [map, inputs, selectedId]);
+    if (map) setPins(map, items);
+  }, [map, items]);
+  useEffect(() => {
+    if (map) setData(map, 'courier-pts', buildPoints(couriers));
+  }, [map, couriers]);
+  useEffect(() => {
+    if (map) setData(map, 'courier-poly', buildCouriers(couriers, selectedId));
+  }, [map, couriers, selectedId]);
+  useEffect(() => {
+    if (map) setSelectedPin(map, items.find((i) => i.id === selectedId));
+  }, [map, items, selectedId, iconsReady]);
+  useEffect(() => {
+    if (!map || !iconsReady || !riseRef.current || items.length + couriers.length === 0) return;
+    riseRef.current = false;
+    return rise(map);
+  }, [map, items, couriers, iconsReady]);
 
-  // Clic o toque en una figura (o en su brillo, que da una zona de toque más grande).
+  // Clic o toque: primero lo que está justo bajo el dedo y luego lo cercano.
   useEffect(() => {
     if (!map) return;
-    const pick = (features: MapGeoJSONFeature[]) => {
-      const f = features[0];
-      if (!f) return false;
-      const fid = String(f.properties?.fid ?? '');
-      if (f.properties?.ftype === 'courier') {
-        const c = couriers.find((x) => x.id === fid);
-        if (c) setSelected({ type: 'courier', courier: c });
-      } else {
-        const it = items.find((x) => x.id === fid);
-        if (it) setSelected({ type: 'item', item: it });
-      }
-      return true;
+    let alive = true;
+    const hit = (x: number, y: number, pad: number) =>
+      map.queryRenderedFeatures(
+        [
+          [x - pad, y - pad],
+          [x + pad, y + pad],
+        ],
+        { layers: HIT_LAYERS.filter((l) => map.getLayer(l)) },
+      )[0];
+
+    /** Abre la tarjeta junto con todo lo publicado en ese mismo punto, aunque sea de otra categoría. */
+    const openItem = (item: MapItem) => {
+      const near = items.filter((i) => i.id !== item.id && distanceKm(i, item) < SAME_SPOT_KM);
+      setSelected({ type: 'item', item, group: [item, ...near].map((i) => i.id) });
+      revealAboveSheet(map, item);
     };
-    const onClick = (e: { point: { x: number; y: number }; lngLat: { lng: number; lat: number } }) => {
-      const pad = 14;
-      const box: [[number, number], [number, number]] = [
-        [e.point.x - pad, e.point.y - pad],
-        [e.point.x + pad, e.point.y + pad],
-      ];
-      const clusters = map.queryRenderedFeatures(box, { layers: ['fig-cluster'] });
-      if (clusters.length) {
-        const [lng, lat] = (clusters[0].geometry as GeoJSON.Point).coordinates;
-        map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom() + 2, FIGURE_MIN_ZOOM + 0.5), duration: prefersReducedMotion() ? 0 : 600 });
+
+    const openGroup = async (sourceId: string, clusterId: number, center: [number, number]) => {
+      const source = map.getSource(sourceId) as GeoJSONSource;
+      const zoom = await source.getClusterExpansionZoom(clusterId);
+      if (!alive) return;
+      if (zoom <= SAME_SPOT_ZOOM) {
+        map.easeTo({ center, zoom: zoom + 0.3, duration: prefersReducedMotion() ? 0 : 600 });
         return;
       }
-      if (!pick(map.queryRenderedFeatures(box, { layers: ['fig-3d', 'fig-glow', 'fig-dot'] }))) setSelected(null);
+      const [leaf] = await source.getClusterLeaves(clusterId, 1, 0);
+      const first = items.find((i) => i.id === leaf?.properties?.fid);
+      if (alive && first) openItem(first);
     };
-    const enter = () => (map.getCanvas().style.cursor = 'pointer');
-    const leave = () => (map.getCanvas().style.cursor = '');
-    map.on('click', onClick);
-    for (const layer of ['fig-3d', 'fig-glow', 'fig-dot', 'fig-cluster']) {
-      map.on('mouseenter', layer, enter);
-      map.on('mouseleave', layer, leave);
-    }
-    return () => {
-      map.off('click', onClick);
-      for (const layer of ['fig-3d', 'fig-glow', 'fig-dot', 'fig-cluster']) {
-        map.off('mouseenter', layer, enter);
-        map.off('mouseleave', layer, leave);
+
+    const onClick = (e: { point: { x: number; y: number } }) => {
+      const f = hit(e.point.x, e.point.y, 1) ?? hit(e.point.x, e.point.y, 22);
+      if (!f) return setSelected(null);
+      const p = f.properties ?? {};
+      if (p.cluster) {
+        // Si los datos cambiaron justo al tocar, el grupo ya no existe: basta con tocar otra vez.
+        void openGroup(f.source, Number(p.cluster_id), (f.geometry as GeoJSON.Point).coordinates as [number, number]).catch(() => undefined);
+        return;
       }
+      const fid = String(p.fid ?? '');
+      const item = items.find((x) => x.id === fid);
+      const courier = couriers.find((x) => x.id === fid);
+      if (item) openItem(item);
+      else if (courier) {
+        setSelected({ type: 'courier', courier });
+        revealAboveSheet(map, courier);
+      }
+    };
+    const onHover = (e: { point: { x: number; y: number } }) => {
+      map.getCanvas().style.cursor = hit(e.point.x, e.point.y, 1) ? 'pointer' : '';
+    };
+    map.on('click', onClick);
+    map.on('mousemove', onHover);
+    return () => {
+      alive = false;
+      map.off('click', onClick);
+      map.off('mousemove', onHover);
     };
   }, [map, items, couriers]);
 
   // Si la figura elegida sale del área (otro filtro), se cierra la tarjeta.
   useEffect(() => {
-    if (selectedId && !inputs.some((i) => i.fid === selectedId)) setSelected(null);
-  }, [inputs, selectedId]);
+    if (selectedId && ![...items, ...couriers].some((i) => i.id === selectedId)) setSelected(null);
+  }, [items, couriers, selectedId]);
 
   const toggle = (id: Filter) =>
     setFilters((cur) => {
@@ -202,7 +244,7 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
   /** Tu ubicación solo vive en esta pestaña: centra el mapa, dibuja tu punto y calcula distancias. */
   const flyToMe = (p: UserPosition) =>
     map?.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15), duration: prefersReducedMotion() ? 0 : 1200 });
-  const { me, locating, error: geoError, locate } = useUserLocation(map, { follow: true, below: 'fig-cluster', onLocated: flyToMe });
+  const { me, locating, error: geoError, locate } = useUserLocation(map, { follow: true, below: LOWEST_PIN_LAYER, onLocated: flyToMe });
   const geoNote =
     geoError ??
     (me && me.accuracy > MAX_ACCURACY_M
@@ -210,7 +252,14 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
       : null);
 
   const focus = (lat: number, lng: number) =>
-    map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 15.5), duration: prefersReducedMotion() ? 0 : 900 });
+    map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 15.5), offset: sheetOffset(map), duration: prefersReducedMotion() ? 0 : 900 });
+
+  // Varias publicaciones en la misma zona: la tarjeta pasa a la siguiente que siga en el mapa.
+  const group = selected?.type === 'item' ? (selected.group ?? []).flatMap((id) => items.find((i) => i.id === id) ?? []) : [];
+  const groupAt = group.findIndex((i) => i.id === selectedId);
+  const nextInGroup = () => {
+    if (selected?.type === 'item') setSelected({ ...selected, item: group[(groupAt + 1) % group.length] });
+  };
 
   const total = items.length + couriers.length;
   const status =
@@ -268,8 +317,8 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
         )}
 
         <p className={styles.status} role="status" aria-live="polite" data-state={load}>
-          {zoomedOut && total > 0 ? 'Acerca el mapa para ver las figuras 3D · ' : ''}
           {status}
+          {zoomedOut && load === 'ready' && total > 1 && !truncated ? ' · acerca el mapa para ver todo' : ''}
         </p>
 
         <Legend />
@@ -279,7 +328,9 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
             selected={selected}
             me={me}
             signedIn={signedIn}
+            position={group.length > 1 ? `${groupAt + 1} de ${group.length} en esta zona` : null}
             onClose={() => setSelected(null)}
+            onNext={nextInGroup}
           />
         )}
       </div>
@@ -302,7 +353,7 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
                     }}
                   >
                     <span className={styles.tag} data-kind={it.kind}>
-                      {CARD_KIND_LABEL[it.kind]}
+                      {MAP_ICON[it.kind].label}
                     </span>
                     <span className={styles.listName}>{it.title}</span>
                     <span className={styles.muted}>
@@ -343,20 +394,16 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
 function Legend() {
   return (
     <details className={styles.legend}>
-      <summary>Qué es cada figura</summary>
+      <summary>Cómo leer el mapa</summary>
       <ul>
         <li>
-          <span className={styles.legendSwatch} style={{ background: KIND_COLOR.SALE }} aria-hidden /> Caja: venta
+          <span className={styles.legendCount} aria-hidden>
+            3
+          </span>{' '}
+          Contador: varias publicaciones juntas, toca para abrirlas
         </li>
         <li>
-          <span className={styles.legendSwatch} style={{ background: KIND_COLOR.RENT }} aria-hidden /> Torre de dos pisos: renta
-        </li>
-        <li>
-          <span className={styles.legendSwatch} style={{ background: KIND_COLOR.SERVICE }} aria-hidden /> Columna con anillo: chamba de barrio
-        </li>
-        <li>
-          <span className={styles.legendSwatch} style={{ background: `linear-gradient(90deg, ${KIND_COLOR.BARTER} 50%, ${BARTER_WANTS_COLOR} 50%)` }} aria-hidden />{' '}
-          Barras cruzadas: intercambio (abajo lo que ofrece, arriba lo que busca)
+          <span className={styles.legendDot} aria-hidden /> Punto de color: ahí hay otra publicación, acerca el mapa
         </li>
         <li>
           <span className={styles.legendSwatch} style={{ background: COURIER_COLOR }} aria-hidden /> Rombo: repartidor en línea
@@ -365,14 +412,17 @@ function Legend() {
           <span className={styles.legendMe} aria-hidden /> Punto blanco con aro violeta: tu ubicación (solo la ves tú)
         </li>
       </ul>
-      <p className={styles.muted}>Las figuras marcan zonas aproximadas (unos 300 m), nunca domicilios.</p>
+      <p className={styles.muted}>Los íconos marcan zonas aproximadas (unos 300 m), nunca domicilios.</p>
     </details>
   );
 }
 
-function InfoCard({ selected, me, signedIn, onClose }: { selected: NonNullable<Selected>; me: LatLng | null; signedIn: boolean; onClose: () => void }) {
+function InfoCard({ selected, me, signedIn, position, onClose, onNext }: { selected: NonNullable<Selected>; me: LatLng | null; signedIn: boolean; position: string | null; onClose: () => void; onNext: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => closeRef.current?.focus(), [selected]);
+  // Al hojear una zona el foco se queda en «Ver siguiente».
+  const group = selected.type === 'item' ? selected.group : undefined;
+  const focusKey = group ? group.join() : selected.type === 'item' ? selected.item.id : selected.courier.id;
+  useEffect(() => closeRef.current?.focus(), [focusKey]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -414,6 +464,14 @@ function InfoCard({ selected, me, signedIn, onClose }: { selected: NonNullable<S
       <button ref={closeRef} type="button" className={styles.close} onClick={onClose} aria-label="Cerrar">
         ×
       </button>
+      {position && (
+        <div className={styles.pager}>
+          <span role="status">{position}</span>
+          <button type="button" className={styles.tool} onClick={onNext}>
+            Ver siguiente
+          </button>
+        </div>
+      )}
       <div className={styles.cardHead}>
         {it.image && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -421,7 +479,7 @@ function InfoCard({ selected, me, signedIn, onClose }: { selected: NonNullable<S
         )}
         <div className={styles.cardHeadText}>
           <span className={styles.tag} data-kind={it.kind}>
-            {isService ? 'Chamba de barrio' : CARD_KIND_LABEL[it.kind]}
+            {MAP_ICON[it.kind].label}
           </span>
           <h2 className={styles.cardTitle}>{it.title}</h2>
         </div>
@@ -468,50 +526,39 @@ function InfoCard({ selected, me, signedIn, onClose }: { selected: NonNullable<S
 
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
-function setupLayers(map: MLMap) {
-  if (map.getSource('fig-poly')) return;
-  map.addSource('fig-poly', { type: 'geojson', data: EMPTY });
-  map.addSource('fig-pts', { type: 'geojson', data: EMPTY, cluster: true, clusterMaxZoom: 12, clusterRadius: 46 });
+const setData = (map: MLMap, id: string, data: GeoJSON.FeatureCollection) => (map.getSource(id) as GeoJSONSource | undefined)?.setData(data);
 
-  // Grupos al alejar.
+/** En celular la tarjeta cubre la mitad de abajo: lo elegido se acomoda en la mitad de arriba. */
+const sheetOffset = (map: MLMap): [number, number] =>
+  window.matchMedia('(max-width: 860px)').matches ? [0, -map.getContainer().clientHeight * 0.22] : [0, 0];
+
+function revealAboveSheet(map: MLMap, at: LatLng) {
+  const offset = sheetOffset(map);
+  const height = map.getContainer().clientHeight;
+  if (!offset[1] || map.project([at.lng, at.lat]).y < height * 0.35) return;
+  map.easeTo({ center: [at.lng, at.lat], offset, duration: prefersReducedMotion() ? 0 : 400 });
+}
+
+function setupLayers(map: MLMap) {
+  if (map.getSource('courier-pts')) return;
+  addPinSources(map);
+  map.addSource('courier-poly', { type: 'geojson', data: EMPTY });
+  map.addSource('courier-pts', { type: 'geojson', data: EMPTY });
   map.addLayer({
-    id: 'fig-cluster',
+    id: 'courier-dot',
     type: 'circle',
-    source: 'fig-pts',
-    filter: ['has', 'point_count'],
-    paint: {
-      'circle-color': 'rgba(124, 77, 255, 0.35)',
-      'circle-stroke-color': '#bb86fc',
-      'circle-stroke-width': 1.5,
-      'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 50, 28],
-    },
-  });
-  map.addLayer({
-    id: 'fig-cluster-count',
-    type: 'symbol',
-    source: 'fig-pts',
-    filter: ['has', 'point_count'],
-    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 13, 'text-font': ['Noto Sans Regular'] },
-    paint: { 'text-color': '#ffffff' },
-  });
-  // Puntos sueltos con zoom lejano.
-  map.addLayer({
-    id: 'fig-dot',
-    type: 'circle',
-    source: 'fig-pts',
-    maxzoom: FIGURE_MIN_ZOOM,
-    filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': ['get', 'color'], 'circle-radius': 6, 'circle-stroke-color': '#0b0618', 'circle-stroke-width': 2 },
+    source: 'courier-pts',
+    maxzoom: COURIER_3D_ZOOM,
+    paint: { 'circle-color': COURIER_COLOR, 'circle-radius': 6, 'circle-stroke-color': '#0b0618', 'circle-stroke-width': 2 },
   });
   // Brillo neón en el piso: también es la zona de toque.
   map.addLayer({
-    id: 'fig-glow',
+    id: 'courier-glow',
     type: 'circle',
-    source: 'fig-pts',
-    minzoom: FIGURE_MIN_ZOOM,
-    filter: ['!', ['has', 'point_count']],
+    source: 'courier-pts',
+    minzoom: COURIER_3D_ZOOM,
     paint: {
-      'circle-color': ['get', 'color'],
+      'circle-color': COURIER_COLOR,
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, 10, 15, 22, 18, 60],
       'circle-blur': 1,
       'circle-opacity': 0.55,
@@ -519,10 +566,10 @@ function setupLayers(map: MLMap) {
     },
   });
   map.addLayer({
-    id: 'fig-3d',
+    id: 'courier-3d',
     type: 'fill-extrusion',
-    source: 'fig-poly',
-    minzoom: FIGURE_MIN_ZOOM,
+    source: 'courier-poly',
+    minzoom: COURIER_3D_ZOOM,
     paint: {
       'fill-extrusion-color': ['get', 'color'],
       'fill-extrusion-height': ['get', 'top'],
@@ -533,26 +580,26 @@ function setupLayers(map: MLMap) {
   });
 }
 
-/** Las figuras emergen del piso en ~0.6 s. Sin animación si el vecino pidió menos movimiento. */
+/** Los íconos aparecen y los repartidores emergen del piso en ~0.6 s. Sin animación si el vecino pidió menos movimiento. */
 function rise(map: MLMap) {
   if (prefersReducedMotion()) return;
   const start = performance.now();
   const D = 650;
   let frame = 0;
+  const paint = (k: number) => {
+    if (!map.getLayer('courier-3d')) return;
+    setPinOpacity(map, k);
+    map.setPaintProperty('courier-3d', 'fill-extrusion-height', ['*', ['get', 'top'], k]);
+    map.setPaintProperty('courier-3d', 'fill-extrusion-base', ['*', ['get', 'base'], k]);
+  };
   const step = (now: number) => {
-    const t = Math.min(1, (now - start) / D);
-    const k = 1 - Math.pow(1 - t, 3);
-    if (!map.getLayer('fig-3d')) return;
-    map.setPaintProperty('fig-3d', 'fill-extrusion-height', ['*', ['get', 'top'], k]);
-    map.setPaintProperty('fig-3d', 'fill-extrusion-base', ['*', ['get', 'base'], k]);
+    const t = Math.min(1, Math.max(0, (now - start) / D));
+    paint(1 - Math.pow(1 - t, 3));
     if (t < 1) frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
   return () => {
     cancelAnimationFrame(frame);
-    if (map.getLayer('fig-3d')) {
-      map.setPaintProperty('fig-3d', 'fill-extrusion-height', ['get', 'top']);
-      map.setPaintProperty('fig-3d', 'fill-extrusion-base', ['get', 'base']);
-    }
+    if (map.style) paint(1);
   };
 }
