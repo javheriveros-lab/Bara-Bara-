@@ -126,6 +126,13 @@ export async function reviewPaymentAction(_prev: FormState, form: FormData): Pro
     : adminCall(`/admin/payments/${paymentId}/reject`, { note: String(form.get('note') ?? '') });
 }
 
+/** Trato confirmado que se cayó: lo cancela junto con su comisión. */
+export async function cancelDealByAdminAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const dealId = validId(form.get('dealId'));
+  if (!dealId) return { message: 'Trato inválido' };
+  return adminCall(`/admin/deals/${dealId}/cancel`, { note: String(form.get('note') ?? '') });
+}
+
 // ─────────────── Perfil ───────────────
 
 export async function updateProfileAction(_prev: FormState, form: FormData): Promise<FormState> {

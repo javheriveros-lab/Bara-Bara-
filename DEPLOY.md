@@ -143,6 +143,9 @@ Después vuelve a poner en `backend/.env` la base de desarrollo, si usas otra.
   - Los vecinos pagan por SPEI a tu cuenta con la referencia que les da el sitio y suben su comprobante.
   - Revisa tu banca en línea y, en `/admin → Comprobantes de pago`, confirma o rechaza cada uno.
   - Guarda tus estados de cuenta: los ingresos llegan a tu cuenta personal y son ingresos tuyos ante el SAT. Consulta a un contador sobre el régimen que te conviene (por ejemplo, RESICO o plataformas tecnológicas).
+- **Tratos que se caen**: si las dos partes confirman que no hubo pago ni entrega, busca el trato en
+  `/admin → Comisiones por cobrar` y usa "Cancelar trato y comisión". No se puede deshacer. La publicación queda en
+  pausa para que su dueño la reactive. No aplica a comisiones ya pagadas.
 - **Verificaciones**: en `/admin → Verificaciones`. Los documentos se abren con enlaces que caducan en 10 minutos.
 - **Reportes**: en `/admin → Reportes`, puedes:
   - quitar la publicación;

@@ -24,8 +24,11 @@ const messageSelect = {
 /** Aviso del sistema ligado a un trato (se muestra como tarjeta, no como burbuja). */
 export interface DealNotice {
   dealId: string;
-  /** DELIVERY: aviso de la entrega (lo dispara también el repartidor, que no es parte del chat). */
-  kind?: 'DEAL' | 'DELIVERY';
+  /**
+   * DELIVERY: aviso de la entrega (lo dispara también el repartidor, que no es parte del chat).
+   * SYSTEM: aviso del equipo de Bara Bara; el remitente guardado es solo técnico y no se muestra.
+   */
+  kind?: 'DEAL' | 'DELIVERY' | 'SYSTEM';
 }
 
 @Injectable()

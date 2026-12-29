@@ -8,7 +8,7 @@
 
 ## Execution & Validation (Highest Priority)
 1. **[2026-10-10] Never print or commit secrets (`backend/.env`: Atlas, JWT, ImageKit private key)**
-   Do instead: check env vars by name only (`grep -n KEY .env | sed 's/=.*/=<redacted>/'`).
+   Do instead: check env vars by name only (`grep -n KEY .env | sed 's/=.*/=<redacted>/'`). `backend/.env` points to a REMOTE database: for `db:push`, `qa-*` and `smoke`, export a local `DATABASE_URL` (`mongodb://localhost:27017/<db>?replicaSet=rs0&directConnection=true`) in the shell first; it wins over `.env`.
 2. **[2026-10-10] Use the pinned pnpm**
    Do instead: `npx pnpm@9.15.0 <cmd>`; full check = `npx pnpm@9.15.0 typecheck` (runs `check:moderation` first).
 3. **[2026-10-10] Root `pnpm dev` runs each package's `dev` script; a package without one is skipped silently**

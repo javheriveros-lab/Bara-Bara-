@@ -122,6 +122,8 @@ enum MessageKind {
   TEXT
   DEAL
   DELIVERY
+  /// Aviso del equipo de Bara Bara (p. ej. un trato cancelado tras revisarlo).
+  SYSTEM
 }
 
 enum CourierVehicle {
@@ -409,6 +411,9 @@ model Deal {
   proposedAt       DateTime         @default(now())
   confirmedAt      DateTime?
   cancelledAt      DateTime?
+  /// Solo si lo canceló un admin (trato confirmado que se cayó). Uso interno: no sale en la API de los vecinos.
+  cancelledById    String?          @db.ObjectId
+  cancelNote       String?
   /// Fecha límite para pagar la comisión (confirmedAt + 7 días).
   dueAt            DateTime?
   paidAt           DateTime?

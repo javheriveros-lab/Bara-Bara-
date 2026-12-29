@@ -274,10 +274,10 @@ export function ChatRoom({
                   {dayLabel(m.createdAt)}
                 </p>
               )}
-              {m.kind === 'DEAL' || m.kind === 'DELIVERY' ? (
+              {m.kind === 'DEAL' || m.kind === 'DELIVERY' || m.kind === 'SYSTEM' ? (
                 <p className={styles.notice}>
                   {/* Los avisos de entrega ya dicen quién actuó (puede ser el repartidor, que no está en el chat). */}
-                  <strong>{m.kind === 'DELIVERY' ? 'Entrega' : mine ? 'Tú' : otherName}:</strong> {m.body}
+                  <strong>{m.kind === 'SYSTEM' ? 'Bara Bara' : m.kind === 'DELIVERY' ? 'Entrega' : mine ? 'Tú' : otherName}:</strong> {m.body}
                   <span className={styles.meta} suppressHydrationWarning>
                     {' '}
                     · {timeLabel(m.createdAt)}

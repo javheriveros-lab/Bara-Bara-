@@ -16,6 +16,9 @@
 }
 
 .tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--violet-border);
@@ -24,7 +27,7 @@
 }
 
 .tabs a[aria-current='page'] {
-  color: #fff;
+  color: #1e1b4b;
   background: var(--violet);
   border-color: var(--violet);
 }
@@ -124,6 +127,7 @@
 }
 
 .noteInput {
+  min-height: 44px;
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--input-border);
@@ -150,8 +154,26 @@
   margin-top: 4px;
 }
 
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+
+.searchRow .noteInput {
+  flex: 1;
+  min-width: 0;
+}
+
 .approve,
 .reject {
+  min-height: 44px;
   padding: 9px 16px;
   border-radius: var(--radius-sm);
   font: inherit;
@@ -162,7 +184,7 @@
 .approve {
   border: 1px solid var(--violet);
   background: var(--violet);
-  color: #fff;
+  color: #1e1b4b;
 }
 
 .reject {
