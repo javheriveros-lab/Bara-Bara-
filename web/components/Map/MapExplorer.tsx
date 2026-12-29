@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { startConversationAction } from '../../lib/chat-actions';
 import { loadMapAction } from '../../lib/map-actions';
 import { buildCouriers, buildPoints, COURIER_COLOR, KIND_COLOR, MAP_ICON } from './figures';
-import { addPinIcons, addPinSources, LOWEST_PIN_LAYER, PIN_LAYERS, setPinOpacity, setPins, setSelectedPin } from './iconLayers';
+import { addPinIcons, addPinSources, LOWEST_PIN_LAYER, PIN_LAYERS, pinBoxes, setPinOpacity, setPins, setSelectedPin } from './iconLayers';
 import styles from './Map.module.css';
 import { prefersReducedMotion, useMap } from './useMap';
 import { MAX_ACCURACY_M, type UserPosition, useUserLocation } from './useUserLocation';
@@ -244,7 +244,7 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
   /** Tu ubicación solo vive en esta pestaña: centra el mapa, dibuja tu punto y calcula distancias. */
   const flyToMe = (p: UserPosition) =>
     map?.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15), duration: prefersReducedMotion() ? 0 : 1200 });
-  const { me, locating, error: geoError, locate } = useUserLocation(map, { follow: true, below: LOWEST_PIN_LAYER, onLocated: flyToMe });
+  const { me, locating, error: geoError, locate } = useUserLocation(map, { follow: true, below: LOWEST_PIN_LAYER, obstacles: pinBoxes, onLocated: flyToMe });
   const geoNote =
     geoError ??
     (me && me.accuracy > MAX_ACCURACY_M
@@ -409,7 +409,7 @@ function Legend() {
           <span className={styles.legendSwatch} style={{ background: COURIER_COLOR }} aria-hidden /> Rombo: repartidor en línea
         </li>
         <li>
-          <span className={styles.legendMe} aria-hidden /> Punto blanco con aro violeta: tu ubicación (solo la ves tú)
+          <span className={styles.legendMe} aria-hidden /> Punto blanco: tu lugar exacto cuando el pin «Mi ubicación» se hace a un lado. Solo lo ves tú
         </li>
       </ul>
       <p className={styles.muted}>Los íconos marcan zonas aproximadas (unos 300 m), nunca domicilios.</p>

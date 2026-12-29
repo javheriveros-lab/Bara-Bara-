@@ -1,9 +1,9 @@
-/* "Tu ubicación": blanco con aro violeta. Ninguna figura del mapa es blanca ni redonda. */
+/* "MI UBICACIÓN": la raíz mide 0 y cae justo en tu punto; MapLibre solo mueve la raíz. */
 
 .marker {
-  width: 22px;
-  height: 22px;
-  /* Todos los toques pasan al mapa y a las figuras; la etiqueta la decide useUserLocation por cercanía. */
+  width: 0;
+  height: 0;
+  /* Todos los toques pasan al mapa: el pin nunca bloquea una publicación. */
   pointer-events: none;
 }
 
@@ -12,68 +12,94 @@
   pointer-events: none;
 }
 
+.icon {
+  /* La punta del pin está al 50 % del ancho y al 62.5 % del alto de la imagen. */
+  left: -52px;
+  top: -65px;
+  width: 104px;
+  height: 104px;
+  max-width: none;
+  opacity: 0;
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 160ms ease;
+}
+
+.marker[data-icon] .icon {
+  opacity: 1;
+}
+
+/* Punto exacto: solo se ve si el pin se hizo a un lado o si la imagen no cargó. */
 .core {
-  inset: 0;
-  border: 4px solid #bb86fc;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #bb86fc;
   border-radius: 50%;
   background: #fff;
   box-shadow:
     0 0 0 2px #0b0618,
-    0 0 14px 3px rgba(187, 134, 252, 0.85);
+    0 0 10px 2px rgba(187, 134, 252, 0.8);
 }
 
+.marker[data-icon]:not([data-aside]) .core {
+  display: none;
+}
+
+.line {
+  left: 0;
+  top: -1px;
+  width: var(--len, 0);
+  height: 2px;
+  background: #bb86fc;
+  transform: rotate(var(--angle, 0rad));
+  transform-origin: 0 50%;
+}
+
+.marker:not([data-aside]) .line,
+.marker:not([data-icon]) .line {
+  display: none;
+}
+
+/* Pulso acostado, como el disco. */
 .pulse {
-  inset: -13px;
-  border: 2px solid #bb86fc;
+  left: -58px;
+  top: -34px;
+  width: 116px;
+  height: 76px;
+  border: 1.5px solid #bb86fc;
   border-radius: 50%;
-  background: rgba(187, 134, 252, 0.22);
-  animation: pulse 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  background: rgba(187, 134, 252, 0.12);
+  animation: pulse 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.marker[data-aside] .pulse {
+  left: -24px;
+  top: -16px;
+  width: 48px;
+  height: 32px;
 }
 
 @keyframes pulse {
   from {
-    opacity: 0.9;
-    transform: scale(0.45);
+    opacity: 0.6;
+    transform: scale(0.65);
   }
   to {
     opacity: 0;
-    transform: scale(1.5);
+    transform: scale(1.3);
   }
-}
-
-.label {
-  left: 50%;
-  bottom: calc(100% + 10px);
-  padding: 4px 10px;
-  border: 1px solid rgba(187, 134, 252, 0.5);
-  border-radius: 8px;
-  background: rgba(11, 6, 24, 0.92);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease;
-}
-
-.marker[data-label] .label,
-.marker[data-hover] .label {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   /* Aro quieto en lugar del pulso. */
   .pulse {
     animation: none;
-    opacity: 0.55;
-    transform: scale(0.95);
+    opacity: 0.35;
   }
-  .label {
+  .icon {
     transition: none;
   }
 }

@@ -2,6 +2,7 @@
 import type { CardKind, MapItem } from '@bara/shared';
 import type { ExpressionSpecification, GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import { buildPoints, iconUrl, KIND_COLOR, MAP_ICON } from './figures';
+import { type Box, iconBox } from './userMarker';
 
 const KINDS = Object.keys(MAP_ICON) as CardKind[];
 /** Cada categoría se agrupa por separado: así un grupo siempre muestra su propio ícono con contador. */
@@ -27,8 +28,18 @@ const SIZES: [zoom: number, px: number][] = [
   [16, 116],
   [18, 136],
 ];
+/** El ícono elegido se ve más grande. */
+const SELECTED_SCALE = 1.18;
 const byZoom = (k: number) =>
   ['interpolate', ['linear'], ['zoom'], ...SIZES.flatMap(([z, px]) => [z, px * k])] as unknown as ExpressionSpecification;
+
+function sizeAt(zoom: number) {
+  const next = SIZES.findIndex(([z]) => z >= zoom);
+  if (next === 0) return SIZES[0][1];
+  if (next < 0) return SIZES[SIZES.length - 1][1];
+  const [[z0, p0], [z1, p1]] = [SIZES[next - 1], SIZES[next]];
+  return p0 + ((zoom - z0) / (z1 - z0)) * (p1 - p0);
+}
 
 const isCluster: ExpressionSpecification = ['has', 'point_count'];
 
@@ -64,6 +75,17 @@ export function setPins(map: MLMap, items: MapItem[]) {
 export function setSelectedPin(map: MLMap, item: MapItem | undefined) {
   (map.getSource('pin-selected') as GeoJSONSource | undefined)?.setData(buildPoints(item ? [item] : []));
   for (const k of KINDS) if (map.getLayer(iconLayer(k))) map.setFilter(iconLayer(k), ['!=', ['get', 'fid'], item?.id ?? '']);
+}
+
+/** Lugar que ocupan en pantalla los íconos y puntos visibles, para no taparlos con «MI UBICACIÓN». */
+export function pinBoxes(map: MLMap): Box[] {
+  const size = sizeAt(map.getZoom());
+  const layers = PIN_LAYERS.filter((l) => map.getLayer(l));
+  return map.queryRenderedFeatures({ layers }).map((f) => {
+    const { x, y } = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    if (f.layer.id.startsWith('pin-dot')) return [x - 10, y - 10, x + 10, y + 10];
+    return iconBox(x, y, f.layer.id === 'pin-selected' ? size * SELECTED_SCALE : size);
+  });
 }
 
 export function setPinOpacity(map: MLMap, opacity: number) {
@@ -112,7 +134,7 @@ export async function addPinIcons(map: MLMap, below: string, alive: () => boolea
       source: 'pin-selected',
       layout: {
         'icon-image': ['match', ['get', 'kind'], ...KINDS.flatMap((k) => [k, MAP_ICON[k].name]), ''] as unknown as ExpressionSpecification,
-        'icon-size': byZoom(1.18 / BASE),
+        'icon-size': byZoom(SELECTED_SCALE / BASE),
         'icon-offset': ICON_OFFSET,
         'icon-allow-overlap': true,
       },
