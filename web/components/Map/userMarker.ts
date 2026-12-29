@@ -7,15 +7,16 @@ import styles from './UserMarker.module.css';
 /** Rectángulo en px dentro del mapa: [izquierda, arriba, derecha, abajo]. */
 export type Box = [number, number, number, number];
 
-/** Lado de la imagen en px. Igual que los íconos de categoría a zoom de colonia. */
-const SIZE = 104;
-/** Espacio que ocupa un ícono (pin, disco y etiqueta) medido desde su punto en el mapa. */
-export const iconBox = (x: number, y: number, size: number): Box => [x - size * 0.48, y - size * 0.62, x + size * 0.48, y + size * 0.36];
+/** Tamaño de la imagen en px (el archivo mide 96 × 84). La punta del pin está a 59 de 84 de alto. */
+const WIDTH = 104;
+const HEIGHT = 91;
+const TIP = 64;
+const pinBox = (x: number, y: number): Box => [x - WIDTH / 2, y - TIP, x + WIDTH / 2, y - TIP + HEIGHT];
 
 /** Lugares posibles para el pin: el centro y luego 12 direcciones cada vez más lejos. */
 const SPOTS: [number, number][] = [
   [0, 0],
-  ...[36, 60, 84, 108, 132].flatMap((r) =>
+  ...[36, 60, 84, 108, 132, 160, 190].flatMap((r) =>
     Array.from({ length: 12 }, (_, i): [number, number] => {
       const a = (i / 12) * 2 * Math.PI;
       return [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)];
@@ -39,7 +40,8 @@ export function buildUserMarker() {
   const img = document.createElement('img');
   img.className = styles.icon;
   img.alt = '';
-  img.width = img.height = SIZE;
+  img.width = WIDTH;
+  img.height = HEIGHT;
   img.draggable = false;
   // Sin imagen (mala señal) queda el punto blanco con aro violeta.
   img.addEventListener('load', () => (root.dataset.icon = 'on'));
@@ -62,8 +64,8 @@ export function placeUserMarker(map: MLMap, root: HTMLElement, at: { x: number; 
   });
   const blocked = [...obstacles, ...controls];
   const cost = ([dx, dy]: [number, number]) => {
-    const box = iconBox(at.x + dx, at.y + dy, SIZE);
-    const outside = SIZE * 0.96 * SIZE * 0.98 - overlap(box, [0, 0, frame.width, frame.height]);
+    const box = pinBox(at.x + dx, at.y + dy);
+    const outside = WIDTH * HEIGHT - overlap(box, [0, 0, frame.width, frame.height]);
     return blocked.reduce((sum, b) => sum + overlap(box, b), outside) + Math.hypot(dx, dy);
   };
   const now: [number, number] = [Number(root.dataset.dx ?? 0), Number(root.dataset.dy ?? 0)];

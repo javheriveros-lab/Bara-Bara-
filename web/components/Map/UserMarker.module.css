@@ -13,11 +13,11 @@
 }
 
 .icon {
-  /* La punta del pin está al 50 % del ancho y al 62.5 % del alto de la imagen. */
+  /* La punta del pin queda justo en el punto (ver TIP en userMarker.ts). */
   left: -52px;
-  top: -65px;
+  top: -64px;
   width: 104px;
-  height: 104px;
+  height: 91px;
   max-width: none;
   opacity: 0;
   transform: translate(var(--dx, 0), var(--dy, 0));
@@ -63,23 +63,16 @@
   display: none;
 }
 
-/* Pulso acostado, como el disco. */
+/* Pulso acostado en el piso, bajo la punta. */
 .pulse {
-  left: -58px;
-  top: -34px;
-  width: 116px;
-  height: 76px;
-  border: 1.5px solid #bb86fc;
-  border-radius: 50%;
-  background: rgba(187, 134, 252, 0.12);
-  animation: pulse 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-
-.marker[data-aside] .pulse {
   left: -24px;
   top: -16px;
   width: 48px;
   height: 32px;
+  border: 1.5px solid #bb86fc;
+  border-radius: 50%;
+  background: rgba(187, 134, 252, 0.12);
+  animation: pulse 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
 @keyframes pulse {

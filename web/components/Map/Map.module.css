@@ -201,15 +201,6 @@
   text-align: center;
 }
 
-.legendDot {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin: 0 3px;
-  border-radius: 50%;
-  background: #5eead4;
-}
-
 .pager {
   display: flex;
   align-items: center;

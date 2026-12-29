@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { startConversationAction } from '../../lib/chat-actions';
 import { loadMapAction } from '../../lib/map-actions';
 import { buildCouriers, buildPoints, COURIER_COLOR, KIND_COLOR, MAP_ICON } from './figures';
-import { addPinIcons, addPinSources, LOWEST_PIN_LAYER, PIN_LAYERS, pinBoxes, setPinOpacity, setPins, setSelectedPin } from './iconLayers';
+import { addPinIcons, addPinSource, kindOfLayer, LOWEST_PIN_LAYER, PIN_LAYERS, pinBoxes, setPinOpacity, setPins } from './iconLayers';
 import styles from './Map.module.css';
 import { prefersReducedMotion, useMap } from './useMap';
 import { MAX_ACCURACY_M, type UserPosition, useUserLocation } from './useUserLocation';
@@ -148,17 +148,14 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
 
   // Publicaciones y repartidores. El elegido se dibuja aparte, más grande.
   useEffect(() => {
-    if (map) setPins(map, items);
-  }, [map, items]);
+    if (map) setPins(map, items, selectedId);
+  }, [map, items, selectedId]);
   useEffect(() => {
     if (map) setData(map, 'courier-pts', buildPoints(couriers));
   }, [map, couriers]);
   useEffect(() => {
     if (map) setData(map, 'courier-poly', buildCouriers(couriers, selectedId));
   }, [map, couriers, selectedId]);
-  useEffect(() => {
-    if (map) setSelectedPin(map, items.find((i) => i.id === selectedId));
-  }, [map, items, selectedId, iconsReady]);
   useEffect(() => {
     if (!map || !iconsReady || !riseRef.current || items.length + couriers.length === 0) return;
     riseRef.current = false;
@@ -185,17 +182,15 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
       revealAboveSheet(map, item);
     };
 
-    const openGroup = async (sourceId: string, clusterId: number, center: [number, number]) => {
-      const source = map.getSource(sourceId) as GeoJSONSource;
-      const zoom = await source.getClusterExpansionZoom(clusterId);
+    /** Toque en un ícono de grupo: abre la publicación si es la única de su categoría; si hay varias, acerca el mapa. */
+    const openGroup = async (clusterId: number, kind: CardKind | undefined, center: [number, number]) => {
+      const source = map.getSource('pins') as GeoJSONSource;
+      const [leaves, zoom] = await Promise.all([source.getClusterLeaves(clusterId, 300, 0), source.getClusterExpansionZoom(clusterId)]);
       if (!alive) return;
-      if (zoom <= SAME_SPOT_ZOOM) {
-        map.easeTo({ center, zoom: zoom + 0.3, duration: prefersReducedMotion() ? 0 : 600 });
-        return;
-      }
-      const [leaf] = await source.getClusterLeaves(clusterId, 1, 0);
-      const first = items.find((i) => i.id === leaf?.properties?.fid);
-      if (alive && first) openItem(first);
+      const ids = new Set(leaves.map((l) => l.properties?.fid));
+      const inside = items.filter((i) => ids.has(i.id) && (!kind || i.kind === kind));
+      if (inside.length > 1 && zoom <= SAME_SPOT_ZOOM) map.easeTo({ center, zoom: zoom + 0.3, duration: prefersReducedMotion() ? 0 : 600 });
+      else if (inside[0]) openItem(inside[0]);
     };
 
     const onClick = (e: { point: { x: number; y: number } }) => {
@@ -204,7 +199,7 @@ export function MapExplorer({ signedIn, initialView }: { signedIn: boolean; init
       const p = f.properties ?? {};
       if (p.cluster) {
         // Si los datos cambiaron justo al tocar, el grupo ya no existe: basta con tocar otra vez.
-        void openGroup(f.source, Number(p.cluster_id), (f.geometry as GeoJSON.Point).coordinates as [number, number]).catch(() => undefined);
+        void openGroup(Number(p.cluster_id), kindOfLayer(f.layer.id), (f.geometry as GeoJSON.Point).coordinates as [number, number]).catch(() => undefined);
         return;
       }
       const fid = String(p.fid ?? '');
@@ -403,9 +398,6 @@ function Legend() {
           Contador: varias publicaciones juntas, toca para abrirlas
         </li>
         <li>
-          <span className={styles.legendDot} aria-hidden /> Punto de color: ahí hay otra publicación, acerca el mapa
-        </li>
-        <li>
           <span className={styles.legendSwatch} style={{ background: COURIER_COLOR }} aria-hidden /> Rombo: repartidor en línea
         </li>
         <li>
@@ -541,7 +533,7 @@ function revealAboveSheet(map: MLMap, at: LatLng) {
 
 function setupLayers(map: MLMap) {
   if (map.getSource('courier-pts')) return;
-  addPinSources(map);
+  addPinSource(map);
   map.addSource('courier-poly', { type: 'geojson', data: EMPTY });
   map.addSource('courier-pts', { type: 'geojson', data: EMPTY });
   map.addLayer({
